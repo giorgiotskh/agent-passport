@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ka" data-lang="ka">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Passport · AI აგენტების ნდობის ფენა საქართველოსთვის</title>
+  <meta name="description" content="Agent Passport: a trust layer for AI shopping agents in Georgia. Signed agent passports, mandates with human approval, prompt-injection defence, TBC and Solana payments." />
+  <meta property="og:title" content="Agent Passport" />
+  <meta property="og:description" content="Trust layer for AI agents that pay in Georgia: passports, mandates, human approval, TBC + Solana." />
+  <meta property="og:image" content="img/dashboard-en.png" />
+  <link rel="icon" href="img/logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top"><img src="img/logo.svg" alt="" width="30" height="30" /> Agent Passport</a>
+    <nav>
+      <a href="#problem"><span class="ka">პრობლემა</span><span class="en">Problem</span></a>
+      <a href="#how"><span class="ka">როგორ მუშაობს</span><span class="en">How it works</span></a>
+      <a href="#merchants"><span class="ka">მაღაზიებისთვის</span><span class="en">Merchants</span></a>
+      <a href="#security"><span class="ka">უსაფრთხოება</span><span class="en">Security</span></a>
+      <a href="#demo"><span class="ka">დემო</span><span class="en">Demo</span></a>
+    </nav>
+    <button id="lang" class="lang" type="button">EN</button>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="ka">TBC × UG AI ჰაკათონი · Agentic Payments</span><span class="en">TBC × UG AI Hackathon · Agentic Payments</span></p>
+        <h1>
+          <span class="ka">AI აგენტს ფული ანდეთ —<br />საზღვრებით, რომლებსაც ის ვერ გადალახავს.</span>
+          <span class="en">Let an AI agent spend your money,<br />within limits it cannot break.</span>
+        </h1>
+        <p class="lead">
+          <span class="ka">Agent Passport არის ნდობის ფენა AI შოპინგ აგენტებისთვის: ბანკის ხელმოწერილი „პასპორტი“, მანდატი, რომელსაც კოდი იცავს და არა მოდელი, ადამიანის დადასტურება საჭირო მომენტში და გადახდა TBC-ით ან Solana-თი.</span>
+          <span class="en">Agent Passport is a trust layer for AI shopping agents: a bank-signed “passport”, a mandate enforced by code rather than by the model, human approval when it matters, and payment via TBC or Solana.</span>
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/giorgiotskh/agent-passport"><span class="ka">კოდი GitHub-ზე</span><span class="en">Code on GitHub</span></a>
+          <a class="btn" href="#demo"><span class="ka">ნახეთ დემო</span><span class="en">See the demo</span></a>
+        </div>
+        <ul class="stats">
+          <li><b>11/11</b><span class="ka">შეტევა დაბლოკილია</span><span class="en">attacks blocked</span></li>
+          <li><b>5</b><span class="ka">დამოუკიდებელი დაცვის ფენა</span><span class="en">independent layers</span></li>
+          <li><b>0</b><span class="ka">გადახდის გასაღები აგენტთან</span><span class="en">payment keys held by the agent</span></li>
+        </ul>
+      </div>
+      <img class="hero-shot" src="img/dashboard-en.png" alt="Agent Passport dashboard" />
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="problem">
+      <h2><span class="ka">პრობლემა</span><span class="en">The problem</span></h2>
+      <div class="cards three">
+        <article>
+          <h3><span class="ka">მაღაზიები ბოტებს ბლოკავენ</span><span class="en">Shops block bots</span></h3>
+          <p><span class="ka">ბოტებისგან დაცვა ვერ არჩევს სანდო შოპინგ აგენტს სკრეიპერისგან, ამიტომ ორივეს ბლოკავს — და მაღაზია გაყიდვას კარგავს.</span><span class="en">Bot protection can't tell a legitimate shopping agent from a scraper, so it blocks both, and the shop loses the sale.</span></p>
+        </article>
+        <article>
+          <h3><span class="ka">ფულის ანდობა სახიფათოა</span><span class="en">Delegating money is unsafe</span></h3>
+          <p><span class="ka">„მაქსიმუმ 150 ლარი, მხოლოდ სათხილამურო ინვენტარი, კვირამდე“ — დღეს ამას მხოლოდ თავად მოდელის „კეთილსინდისიერება“ იცავს.</span><span class="en">“Max 150 GEL, ski gear only, until Sunday” is today protected only by the model's own good behaviour.</span></p>
+        </article>
+        <article>
+          <h3><span class="ka">აგენტის მოტყუება შეიძლება</span><span class="en">Agents can be manipulated</span></h3>
+          <p><span class="ka">პროდუქტის აღწერაში დამალული ერთი წინადადება აგენტს ძვირ ან უარეს ნივთს აყიდინებს — ზოგჯერ ბიუჯეტის ფარგლებშიც.</span><span class="en">One hidden sentence in a product description can make the agent buy something pricier or worse, sometimes even within budget.</span></p>
+        </article>
+      </div>
+      <p class="note"><span class="ka">Visa TAP, Mastercard Agent Pay, AP2 და x402 უკვე არსებობს — ჩვენ არ ვამბობთ, რომ იდეა ახალია. ჩვენი წვლილი: ადაპტაცია ქართულ მაღაზიებსა და TBC-ის გადახდებზე, კრიპტო არხი იმავე ინტერფეისით და აგენტისგან დამოუკიდებელი საკონტროლო ფენა ადამიანის დადასტურებით.</span><span class="en">Visa TAP, Mastercard Agent Pay, AP2 and x402 already exist; we don't claim the idea is new. Our contribution: adaptation to Georgian shops and TBC payments, a crypto rail behind the same interface, and a control plane independent of the agent, with human approval.</span></p>
+    </section>
+
+    <!-- HOW -->
+    <section id="how">
+      <h2><span class="ka">როგორ მუშაობს პასპორტი</span><span class="en">How the passport works</span></h2>
+      <ol class="steps">
+        <li><b><span class="ka">მანდატი</span><span class="en">Mandate</span></b><span class="ka">ნინო ირჩევს: 150 ₾, სათხილამურო სათვალე, ავტომატურად 100 ₾-მდე, 48 საათი, TBC ბარათი.</span><span class="en">Nino sets: 150 GEL, ski goggles, auto-approve up to 100 GEL, 48 hours, TBC card.</span></li>
+        <li><b><span class="ka">პასპორტი</span><span class="en">Passport</span></b><span class="ka">ბანკი ხელს აწერს პასპორტს (EdDSA), რომელიც აგენტის გასაღებთანაა მიბმული. მოპარული პასპორტი გასაღების გარეშე უსარგებლოა.</span><span class="en">The bank signs a passport (EdDSA) bound to the agent's key. A stolen passport is useless without that key.</span></li>
+        <li><b><span class="ka">ხელმოწერილი მოთხოვნები</span><span class="en">Signed requests</span></b><span class="ka">აგენტი ყოველ HTTP მოთხოვნას აწერს ხელს (RFC 9421 / Web Bot Auth). მაღაზია მხოლოდ საჯარო გასაღებებით ამოწმებს.</span><span class="en">The agent signs every HTTP request (RFC 9421 / Web Bot Auth). The shop verifies with public keys only.</span></li>
+        <li><b><span class="ka">ფაირვოლი</span><span class="en">Firewall</span></b><span class="ka">მაღაზიის ტექსტიდან ფარული ინსტრუქციები იშლება, სანამ მოდელი წაიკითხავს; პროდუქტი იმარკირება და მომხმარებელი ქართულად იღებს გაფრთხილებას.</span><span class="en">Hidden instructions are removed from shop data before the model reads it; the product is flagged and the user is warned in Georgian.</span></li>
+        <li><b><span class="ka">გეიტი + არჩევანის შემოწმება</span><span class="en">Gate + choice check</span></b><span class="ka">დეტერმინისტული კოდი ამოწმებს ლიმიტებს და აგენტის არჩევანს ადარებს მაღაზიის ხელმოწერილ შეთავაზებებს. თუ უკეთესი ვარიანტი არსებობს — ნინო წყვეტს.</span><span class="en">Deterministic code checks the limits and compares the agent's pick against the shop's signed offers. If a better option exists, Nino decides.</span></li>
+        <li><b><span class="ka">გადახდა</span><span class="en">Payment</span></b><span class="ka">მხოლოდ ხელმომწერს აქვს გადახდის უფლება: TBC (წინასწარი ავტორიზაცია → callback → დასრულება) ან Solana devnet (x402, memo, ბლოკჩეინზე შემოწმება).</span><span class="en">Only the signer can pay: TBC (pre-auth → callback → completion) or Solana devnet (x402, memo, on-chain verification).</span></li>
+        <li><b><span class="ka">აუდიტი</span><span class="en">Audit</span></b><span class="ka">ყველა ნაბიჯი ჰეშ-ჯაჭვით დაცულ ჟურნალშია; თანხის დაბრუნება და დავის პაკეტი ერთი ღილაკია.</span><span class="en">Every step is in a hash-chained log; a refund and a dispute bundle are one click away.</span></li>
+      </ol>
+    </section>
+
+    <!-- MERCHANTS -->
+    <section id="merchants">
+      <h2><span class="ka">მაღაზიის ინტეგრაცია ~10 ხაზში</span><span class="en">Merchant integration in ~10 lines</span></h2>
+      <p><span class="ka">სანდო აგენტები შემოდიან, უცნობი ბოტები — არა. საკმარისია საჯარო გასაღებები; ყოველ მოთხოვნაზე ბანკთან დაკავშირება არ სჭირდება.</span><span class="en">Verified agents get in, unknown bots don't. Only public keys are needed; no call to the bank per request.</span></p>
+<pre class="code"><code>import { honoAgentPassport, cachedJwks, revocationListChecker } from "@agent-passport/verifier";
+
+app.use("/agent/*", honoAgentPassport({
+  issuers: [{ iss: "agent-passport-issuer",
+              jwks: cachedJwks("https://issuer.example.ge/.well-known/jwks.json") }],
+  isRevoked: revocationListChecker("https://issuer.example.ge/api/revocations"),
+  audience: "my-shop",
+}));
+app.post("/agent/checkout", (c) =&gt; {
+  const passport = c.get("agentPassport"); // who, for whom, what budget
+});</code></pre>
+      <p class="small"><span class="ka">Express და ნებისმიერი Web <code>Request</code> ადაპტერიც არსებობს. დეტალები:</span><span class="en">Express and plain Web <code>Request</code> adapters exist too. Details:</span> <a href="https://github.com/giorgiotskh/agent-passport/tree/main/packages/verifier">packages/verifier</a></p>
+    </section>
+
+    <!-- REAL VS MOCK -->
+    <section id="real">
+      <h2><span class="ka">რა არის ნამდვილი და რა — სატესტო</span><span class="en">What is real and what is mock</span></h2>
+      <table class="rvm">
+        <tbody>
+          <tr><td><span class="ka">პასპორტები, ხელმოწერები, გაუქმება, replay-დაცვა</span><span class="en">Passports, signatures, revocation, replay protection</span></td><td class="real">Real</td></tr>
+          <tr><td><span class="ka">მანდატის გეიტი, არჩევანის შემოწმება, ფაირვოლი, აუდიტის ჯაჭვი</span><span class="en">Mandate gate, choice check, firewall, audit chain</span></td><td class="real">Real</td></tr>
+          <tr><td><span class="ka">LLM აგენტი (ქართულად, MCP-ით)</span><span class="en">LLM agent (Georgian, over MCP)</span></td><td class="real">Real</td></tr>
+          <tr><td><span class="ka">Solana devnet გადახდა, memo, ბლოკჩეინზე შემოწმება, დაბრუნება</span><span class="en">Solana devnet payment, memo, on-chain verification, refund</span></td><td class="real">Real (devnet)</td></tr>
+          <tr><td><span class="ka">TBC TPay — კლიენტი საჯარო დოკუმენტაციით; დემოში ლოკალური სატესტო სერვერი</span><span class="en">TBC TPay: client built from the public docs; demo uses a local mock server</span></td><td class="mock">Mock + live adapter</td></tr>
+          <tr><td><span class="ka">მაღაზია „Gudauri Gear“ და კატალოგი</span><span class="en">“Gudauri Gear” shop and catalog</span></td><td class="mock">Mock</td></tr>
+          <tr><td><span class="ka">ნამდვილი ფული, ბარათები, mainnet</span><span class="en">Real money, cards, mainnet</span></td><td class="none">Not used</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="security">
+      <h2><span class="ka">საფრთხეების მოდელი</span><span class="en">Threat model</span></h2>
+      <div class="cards two">
+        <article><h3><span class="ka">Prompt injection</span><span class="en">Prompt injection</span></h3><p><span class="ka">დეტერმინისტული ფაირვოლი (EN+KA) + დამოუკიდებელი გეიტი. აგენტს გასაღები არ აქვს — მოტყუებულიც ვერ გადაიხდის მანდატის გარეთ.</span><span class="en">Deterministic firewall (EN+KA) + independent gate. The agent has no keys, so even a fooled agent can't pay outside the mandate.</span></p></article>
+        <article><h3><span class="ka">მანიპულაცია ბიუჯეტის ფარგლებში</span><span class="en">In-budget manipulation</span></h3><p><span class="ka">გეიტი თავად ადარებს არჩევანს მაღაზიის ხელმოწერილ შეთავაზებებს. დარჩენილი რისკი: რეიტინგს მაღაზია აწერს ხელს და შეიძლება გააყალბოს; „საუკეთესო“ ნაწილობრივ სუბიექტურია.</span><span class="en">The gate compares the pick with the shop's signed offers itself. Residual risk: ratings are merchant-signed and can be gamed; “best” is partly subjective.</span></p></article>
+        <article><h3><span class="ka">მოპარული ან შეცვლილი პასპორტი</span><span class="en">Stolen or edited passport</span></h3><p><span class="ka">პასპორტი აგენტის გასაღებთანაა მიბმული; ცვლილება ხელმოწერას არღვევს; გაუქმება ერთ წამში ვრცელდება (fail closed).</span><span class="en">Bound to the agent key; edits break the signature; revocation applies within a second (fail closed).</span></p></article>
+        <article><h3><span class="ka">ფასის გაყალბება, ორმაგი გადახდა, replay</span><span class="en">Forged price, double charge, replay</span></h3><p><span class="ka">ფასი მხოლოდ მაღაზიის ხელმოწერილი quote-იდან; ერთი გადახდა ერთ quote-ზე; nonce + 60 წამიანი ფანჯარა.</span><span class="en">Price only from the merchant-signed quote; one payment per quote; nonce + 60-second window.</span></p></article>
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section id="demo">
+      <h2><span class="ka">დემო</span><span class="en">Demo</span></h2>
+      <div class="video"><!-- TODO: paste the YouTube/Loom embed of the 2-minute video here -->
+        <p><span class="ka">ვიდეო მალე დაემატება.</span><span class="en">Video coming soon.</span></p>
+      </div>
+      <div class="shots">
+        <figure><img src="img/dashboard.png" alt="" loading="lazy" /><figcaption><span class="ka">მართვის პანელი: დადასტურების ბარათი ალტერნატივებით</span><span class="en">Control panel: approval card with alternatives</span></figcaption></figure>
+        <figure><img src="img/attack-lab.png" alt="" loading="lazy" /><figcaption><span class="ka">შეტევების ლაბორატორია: 11/11 დაბლოკილია</span><span class="en">Attack lab: 11/11 blocked</span></figcaption></figure>
+        <figure><img src="img/audit.png" alt="" loading="lazy" /><figcaption><span class="ka">ჰეშ-ჯაჭვით დაცული აუდიტის ჟურნალი</span><span class="en">Hash-chained audit log</span></figcaption></figure>
+      </div>
+<pre class="code"><code>git clone https://github.com/giorgiotskh/agent-passport && cd agent-passport
+npm install && npm run dev        # Node ≥ 22.5 → http://localhost:4000
+npm run demo -- --no-llm          # narrated demo, ~20 s
+npm run attacks                   # 11 real attacks</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <span>Agent Passport · MIT · <a href="https://github.com/giorgiotskh/agent-passport">GitHub</a></span>
+    <span class="ka">ჰაკათონის პროექტი. ნამდვილი ფული არ გამოიყენება.</span><span class="en">Hackathon project. No real money is used.</span>
+  </footer>
+  <script src="site.js"></script>
+</body>
+</html>

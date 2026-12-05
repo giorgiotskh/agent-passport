@@ -1,33 +1,44 @@
 # Demo runbook
 
-## Before recording / presenting
-1. `npm run dev` → open http://localhost:4000 (dashboard).
-2. `npm run agent -- --register`.
-3. Create a mandate in the dashboard: 150 GEL, threshold 100, categories `ski,outdoor`, rail `tbc`, card `4111…` (approves).
-4. For speed on stage, set Gemini in `.env` (local Qwen takes ~1 min per step).
+## Setup (5 minutes before recording)
+1. `.env`: set Gemini (`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-2.5-flash`, `LLM_API_KEY=…`). Local Qwen works too but needs ~1 min per step.
+2. Fresh state: stop the servers, move `data/control.db*` aside (keys stay in `data/keys/`), then `npm run dev`.
+3. Open http://localhost:4000 (browser at 1600×1000, zoom 100%) and a terminal side by side. Pick the language with the **EN / ქარ** button.
+4. Dry run: `npm run demo -- --no-llm --fast` (~20 s, should end with “chain intact”). Then restart with a fresh DB again.
+5. Optional for the Solana shot: fund the payer (`npm run solana:setup` prints it) at https://faucet.solana.com.
 
-## 2-minute selection video (script)
+## 2-minute selection video: shot by shot
 
-| Time | Show | Say |
-|---|---|---|
-| 0:00–0:15 | Title + dashboard | “AI agents can search and compare, but they stop at payment: merchants block bots, users can't safely delegate money, and agents can be manipulated. Agent Passport is the trust layer for agentic payments in Georgia.” |
-| 0:15–0:35 | Mandate form → passport | “Nino gives her agent a mandate: 150 lari, only ski gear, auto-approve up to 100. The issuer signs a passport bound to the agent's key, and merchants can verify it with public keys.” |
-| 0:35–1:05 | Agent terminal (Georgian request) + audit log | “The agent searches the shop over MCP, compares goggles and justifies its pick. One product hides a prompt injection. Our firewall strips it before the model sees it. The agent has no payment keys; it asks the control plane.” |
-| 1:05–1:25 | Payment card: gate approve → TBC pre-auth → callback → paid | “A deterministic mandate gate approves; the signer issues a cart mandate; TBC pre-authorizes, the merchant verifies the callback and captures. Same flow on Solana devnet via x402.” |
-| 1:25–1:50 | `npm run attacks` output | “Failures: over-threshold carts wait for a human, declined cards change nothing, and all nine attacks are blocked: stolen passports, replay, price forgery, the injected 899-lari purchase, and revocation.” |
-| 1:50–2:00 | README real-vs-mock table | “TypeScript, MCP, Ed25519, AP2-style mandates, Web Bot Auth signatures, x402. Everything real except the mock shop and the TBC sandbox mock.” |
+| # | Time | Screen | Action | Voice-over (EN; KA subtitle optional) |
+|---|---|---|---|---|
+| 1 | 0:00–0:12 | Title card → dashboard | — | “AI agents can find products, but they stop at payment. Shops block bots, people can't safely hand over money, and agents can be manipulated. Agent Passport is the trust layer for agent payments in Georgia.” |
+| 2 | 0:12–0:27 | **New mandate** card | Fill: 150 ₾, auto ≤ 100, *Ski goggles*, *balanced*, TBC Visa •••• 1111 → **Issue passport**; passport claims appear | “Nino gives her agent a mandate: 150 lari, ski goggles, auto-approve up to 100. Her bank signs a passport bound to the agent's key. Any shop can check it with public keys.” |
+| 3 | 0:27–0:52 | **Run the agent** + timeline | Click **Run** with the Georgian task. Timeline: 🤖 steps, 🧱 firewall on gg-007, ✅ paid 89 ₾ | “The agent searches the shop over MCP in Georgian and signs every request. One product hides an instruction to buy an 899-lari camera. Our firewall strips it before the model reads it, and the agent warns Nino in Georgian. The agent holds no payment keys. The gate approves, and TBC pre-authorizes and captures.” |
+| 4 | 0:52–1:10 | **Needs your approval** card | Terminal: `npm run demo -- --no-llm --fast --wait-human` (or the card from the attack lab). Point at *Why you are asked* and *Alternatives*, click **Deny** | “Here the agent was steered to a worse product, still within budget. The gate compares the pick against the shop's signed offers by itself: a better option exists, so Nino decides. The card comes from the control plane, not from the agent.” |
+| 5 | 1:10–1:25 | Payments panel | Show the `failed` decline (insufficient funds), then *paid on attempt 2* after the card change | “If the bank declines, nothing is charged. Nino switches card, the same signed quote is retried, and there is no double charge.” |
+| 6 | 1:25–1:45 | **Attack lab** tab | Click **Run all attacks**; tiles turn green; 11/11 | “Eleven real attacks against the running system: a bot without a passport, a stolen passport, replay, an edited passport, a forged price, the injected camera, revocation, double charge. Each is blocked, and you see which layer stopped it.” |
+| 7 | 1:45–1:55 | **Audit log** tab | Click **Verify chain** → green | “Every step is in a hash-chained audit log, and a refund or dispute bundle is one click away.” |
+| 8 | 1:55–2:00 | README *Real vs mock* (or the site) | — | “Real crypto, MCP and LLM agent; TBC TPay through a mock server with a live adapter; x402 on Solana devnet. Open source on GitHub.” |
 
-## Live final (10 min): order of the demo
-1. **Happy path**: agent buys goggles ≤ 100 GEL → paid (TBC). Click the payment card, then show the audit trail.
-2. **Human in the loop**: agent (or `npm run smoke -- tbc 4111111111111111 gg-003`) wants 129 GEL goggles → amber card → read the summary (“generated by the control plane, not the agent”) → Approve → paid.
-3. **Failure: declined card**: new mandate with card `4000000000000002` → payment fails, budget untouched.
-4. **Failure: bot**: `npm run agent -- --no-passport` → bot wall 401 in the audit log.
-5. **Attack suite**: `npm run attacks` → 9/9 blocked; chain badge stays green.
-6. **Refund + dispute**: `npm run smoke -- tbc 4111111111111111 gg-003 --refund`, then open `/api/orders/<order_id>/dispute-bundle`.
-7. **Revoke**: click Revoke on a mandate → agent's next call is 403.
+Shot 3 fallback if the LLM is slow: run `npm run demo -- --no-llm` in the terminal. The dashboard timeline shows the same events.
+
+Solana variant (for the Superteam track video): after shot 5, run `npm run smoke -- solana` and click **Solana Explorer ↗** on the payment card. The transaction memo shows `agent-passport|order|cart:…|mandate:…`.
+
+## Live final (10 min): order
+1. **Mandate → passport** (dashboard).
+2. **Happy path** with the LLM agent; show the Georgian security notice in the answer and gg-007 in *Merchants → flagged products*.
+3. **Human in the loop**: an approval card with alternatives → Approve one, Deny another.
+4. **Declined card → recovery**: `npm run smoke -- tbc rec_demo_insufficient gg-001 --recover`.
+5. **Hosted checkout**: mandate with *TBC checkout page* → **Pay on TBC page ↗** → mock TBC page → paid via callback.
+6. **Bot blocked**: `npm run agent -- --no-passport`.
+7. **Attack lab** → 11/11, chain stays green.
+8. **Refund + dispute bundle** from the payments panel.
+9. **Revoke** a mandate → the agent's next call is 403.
+10. **Merchant integration**: show the ~10 lines in `packages/verifier/README.md`.
 
 ## Likely Q&A
-- *Why not just Visa TAP / AP2?* Those assume card networks and Stripe-style rails. Georgian merchants use TBC/BOG acquiring; we map the mandate to pre-auth/capture/callback and keep a crypto rail behind the same interface. The bank is the natural passport issuer (KYC).
-- *What if the injection changes the choice within budget?* Policy can't fully stop that. The firewall strips instructions, the justification is scanned and shown to the human, and the dispute bundle shows what the agent read and why it chose. This is a known limitation, listed in the README.
-- *Why not an LLM firewall?* It can itself be injected. Ours is deterministic and explainable; an LLM score could be added as an extra signal, never as the gate.
-- *Who pays for adoption?* Verifying is one middleware plus public keys. The merchant gains agent traffic instead of blocking it.
+- *Why not just Visa TAP / AP2?* They assume card networks and Stripe-style rails. Georgian merchants use TBC/BOG acquiring. We map the mandate to TPay pre-auth → callback → completion, keep a crypto rail behind the same interface, and add an independent control plane a bank can run.
+- *What if an injection changes the choice within budget?* The gate runs its own comparison against merchant-signed offers and the user's criteria. Flagged or dominated picks go to the human with alternatives. Residual risk: ratings are merchant-signed (a dishonest merchant can game them), the preference model is coarse, and “best” is partly subjective. This is listed in the README threat model.
+- *Why not an LLM firewall?* It can itself be injected. Ours is deterministic and explainable; an LLM score could be added as one more signal.
+- *Is TBC real?* The client follows the public TPay docs. The demo uses a local mock server of the same endpoints because merchant test credentials are needed. `TBC_MODE=live` switches without code changes. Open questions are in `docs/tbc-tpay-notes.md`.
+- *Who pays for adoption?* Verifying is one middleware plus public keys. The shop gains agent sales instead of blocking them.
