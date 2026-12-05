@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "merchant": "my-shop",
+  "agents_welcome": true,
+  "requires": {
+    "passport_header": "Agent-Passport",
+    "passport_alg": ["EdDSA"],
+    "http_message_signature": {
+      "covered": ["@method", "@authority", "@path", "content-digest", "agent-passport"],
+      "max_age_s": 60,
+      "tag": "web-bot-auth"
+    }
+  },
+  "trusted_issuers": [
+    {
+      "iss": "agent-passport-issuer",
+      "jwks_uri": "https://issuer.example.ge/.well-known/jwks.json",
+      "revocations_uri": "https://issuer.example.ge/api/revocations"
+    }
+  ],
+  "mcp_endpoint": "https://my-shop.example.ge/mcp",
+  "signed_offers": "https://my-shop.example.ge/api/offers",
+  "payment_rails": [
+    { "rail": "tbc", "api": "TBC E-Commerce (TPay)" },
+    { "rail": "solana-devnet", "protocol": "x402", "asset": "SOL" }
+  ],
+  "orders_require": "cart mandate (EdDSA JWS) signed by a trusted issuer"
+}

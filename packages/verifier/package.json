@@ -1,0 +1,10 @@
+{
+  "name": "@agent-passport/verifier",
+  "version": "0.1.0",
+  "description": "Let verified AI shopping agents in, keep unknown bots out: Agent Passport + HTTP Message Signature verification for any merchant backend.",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "dependencies": { "@noble/ed25519": "^3.0.0", "@noble/hashes": "^2.0.0" },
+  "keywords": ["ai-agents", "agentic-commerce", "web-bot-auth", "http-message-signatures", "mcp", "georgia"]
+}
