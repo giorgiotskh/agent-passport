@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Passport</title>
+  <style>
+    :root {
+      --bg-dark: #0b1220;
+      --card-bg: #121a2b;
+      --accent-teal: #2dd4bf;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --green: #4ade80;
+      --text-primary: #f9fafb;
+      --text-secondary: #9ca3af;
+      --border-radius: 12px;
+      --font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-stack);
+      line-height: 1.5;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #374151;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .chain-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .chain-badge.ok {
+      background-color: rgba(74, 222, 128, 0.15);
+      color: var(--green);
+    }
+
+    .chain-badge.error {
+      background-color: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 1200px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .panel {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .card-title span {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background-color: #374151;
+      border-radius: 4px;
+      margin: 0.5rem 0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .chip {
+      background-color: rgba(46, 220, 191, 0.15);
+      color: var(--accent-teal);
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+    }
+
+    .rail {
+      display: inline-block;
+      background-color: rgba(46, 220, 191, 0.15);
+      color: var(--accent-teal);
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      margin-right: 0.5rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .status-pending_human {
+      background-color: rgba(251, 191, 36, 0.15);
+      color: var(--amber);
+    }
+
+    .status-approved {
+      background-color: rgba(74, 222, 128, 0.15);
+      color: var(--green);
+    }
+
+    .status-denied {
+      background-color: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .status-paying {
+      background-color: rgba(251, 191, 36, 0.15);
+      color: var(--amber);
+    }
+
+    .status-paid {
+      background-color: rgba(74, 222, 128, 0.15);
+      color: var(--green);
+    }
+
+    .status-failed {
+      background-color: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .status-refunded {
+      background-color: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .event-tag {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .tag-blocked, .tag-deny, .tag-denied, .tag-fail, .tag-revoked, .tag-quarantine {
+      background-color: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+    }
+
+    .tag-pending, .tag-ask_human {
+      background-color: rgba(251, 191, 36, 0.15);
+      color: var(--amber);
+    }
+
+    .tag-paid, .tag-approve, .tag-verified, .tag-issued {
+      background-color: rgba(74, 222, 128, 0.15);
+      color: var(--green);
+    }
+
+    .tag-default {
+      background-color: rgba(46, 220, 191, 0.15);
+      color: var(--accent-teal);
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.5rem;
+      background-color: rgba(15, 23, 42, 0.5);
+      border: 1px solid #374151;
+      border-radius: var(--border-radius);
+      color: var(--text-primary);
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      background-color: var(--accent-teal);
+      color: var(--bg-dark);
+      border: none;
+      border-radius: var(--border-radius);
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-revoke {
+      background-color: var(--red);
+      color: white;
+    }
+
+    .btn-approve {
+      background-color: var(--green);
+      color: white;
+    }
+
+    .btn-deny {
+      background-color: var(--red);
+      color: white;
+    }
+
+    .btn-toggle {
+      background-color: transparent;
+      border: 1px solid var(--accent-teal);
+      color: var(--accent-teal);
+    }
+
+    .btn-copy {
+      margin-top: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .highlighted-card {
+      border: 2px solid var(--amber);
+    }
+
+    .approval-summary {
+      background-color: rgba(251, 191, 36, 0.1);
+      padding: 1rem;
+      border-radius: var(--border-radius);
+      margin: 1rem 0;
+      font-size: 0.875rem;
+    }
+
+    .agent-justification {
+      font-style: italic;
+      margin-top: 0.5rem;
+      color: var(--text-secondary);
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0;
+    }
+
+    .items-table th, .items-table td {
+      text-align: left;
+      padding: 0.25rem 0.5rem;
+      border-bottom: 1px solid #374151;
+    }
+
+    .items-table th {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .items-table td {
+      font-size: 0.875rem;
+    }
+
+    .passport-jti {
+      font-family: monospace;
+      font-size: 0.75rem;
+      background-color: rgba(15, 23, 42, 0.5);
+      padding: 0.5rem;
+      border-radius: var(--border-radius);
+      margin-top: 0.5rem;
+    }
+
+    .revoked-badge {
+      display: inline-block;
+      background-color: rgba(248, 113, 113, 0.15);
+      color: var(--red);
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      margin-left: 0.5rem;
+    }
+
+    .hash {
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .event-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #374151;
+    }
+
+    .event-row:last-child {
+      border-bottom: none;
+    }
+
+    .event-time {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      min-width: 60px;
+    }
+
+    .event-type {
+      flex-shrink: 0;
+      width: 120px;
+    }
+
+    .event-actor {
+      flex-grow: 1;
+      font-size: 0.875rem;
+    }
+
+    .event-summary {
+      flex-grow: 2;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .event-hash {
+      flex-shrink: 0;
+      min-width: 100px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .copy-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: var(--green);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .copy-notification.show {
+      opacity: 1;
+    }
+  .approval-summary{white-space:pre-line}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 class="title">Agent Passport</h1>
+        <p class="subtitle">AI აგენტების ნდობის ფენა · Trust layer for AI agents</p>
+      </div>
+      <div id="chain-badge" class="chain-badge ok">
+        ✓ ჯაჭვი მთლიანია · Chain intact (N)
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Mandates Panel -->
+      <div class="panel">
+        <h2 class="panel-title">მანდატები · Mandates</h2>
+        <div id="mandates-container"></div>
+        <button id="toggle-form" class="btn-toggle">+ ახალი მანდატი · New mandate</button>
+        <div id="new-mandate-form" class="hidden">
+          <div class="form-group">
+            <label>Principal · პრინციპალი</label>
+            <input type="text" id="principal" value="Nino (demo user)">
+          </div>
+          <div class="form-group">
+            <label>Budget Total · საერთო ბიუჯეტი</label>
+            <input type="number" id="budget_total" value="150">
+          </div>
+          <div class="form-group">
+            <label>Per Purchase Cap · ყოველი შეძენის ლიმიტი</label>
+            <input type="number" id="per_purchase_cap" value="150">
+          </div>
+          <div class="form-group">
+            <label>Approval Threshold · დადასტურების ზღვარი</label>
+            <input type="number" id="approval_threshold" value="100">
+          </div>
+          <div class="form-group">
+            <label>Categories · კატეგორიები</label>
+            <input type="text" id="categories" value="ski,outdoor">
+          </div>
+          <div class="form-group">
+            <label>Merchants · მაღაზიები</label>
+            <input type="text" id="merchants" value="gudauri-gear">
+          </div>
+          <div class="form-group">
+            <label>Rail · რაილი</label>
+            <select id="rail">
+              <option value="tbc">TBC</option>
+              <option value="solana">Solana</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Test Card · ტესტური ბარათი</label>
+            <select id="test_card">
+              <option value="4111111111111111">4111111111111111 (approves)</option>
+              <option value="4000000000000002">4000000000000002 (insufficient funds)</option>
+              <option value="4000000000000069">4000000000000069 (do not honor)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Expires in Hours · ვადა საათებში</label>
+            <input type="number" id="expires_in_hours" value="48">
+          </div>
+          <div class="form-group">
+            <label>Max Purchases · მაქს. შეძენები</label>
+            <input type="number" id="max_purchases" value="1">
+          </div>
+          <button id="submit-mandate">Create Mandate · მანდატის შექმნა</button>
+          <div id="passport-result" class="passport-jti hidden"></div>
+        </div>
+      </div>
+
+      <!-- Payments Panel -->
+      <div class="panel">
+        <h2 class="panel-title">გადახდის მოთხოვნები · Payment requests</h2>
+        <div id="payments-container"></div>
+      </div>
+
+      <!-- Audit Log Panel -->
+      <div class="panel">
+        <h2 class="panel-title">აუდიტური ჟურნალი · Audit log</h2>
+        <div id="events-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="copy-notification" class="copy-notification"></div>
+
+  <script>
+    // DOM Elements
+    const mandatesContainer = document.getElementById('mandates-container');
+    const paymentsContainer = document.getElementById('payments-container');
+    const eventsContainer = document.getElementById('events-container');
+    const chainBadge = document.getElementById('chain-badge');
+    const newMandateForm = document.getElementById('new-mandate-form');
+    const toggleFormBtn = document.getElementById('toggle-form');
+    const submitMandateBtn = document.getElementById('submit-mandate');
+    const passportResult = document.getElementById('passport-result');
+    const copyNotification = document.getElementById('copy-notification');
+
+    // State
+    let lastMandates = null;
+    let lastPayments = null;
+    let lastEvents = null;
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#f87171;color:#fff;padding:10px 16px;border-radius:12px;z-index:99';
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    // Escape HTML function
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Format time as HH:MM:SS
+    function formatTime(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // Format date as YYYY-MM-DD HH:MM:SS
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleString('ka-GE');
+    }
+
+    // Render mandates panel
+    function renderMandates(mandates) {
+      if (JSON.stringify(lastMandates) === JSON.stringify(mandates)) return;
+      lastMandates = mandates;
+
+      mandatesContainer.innerHTML = '';
+
+      if (!mandates || mandates.length === 0) {
+        mandatesContainer.innerHTML = '<p>არ არის მანდატები · No mandates</p>';
+        return;
+      }
+
+      mandates.forEach(mandate => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        // Calculate progress percentage
+        const progress = mandate.budget_total > 0 ? Math.min(100, (mandate.spent / mandate.budget_total) * 100) : 0;
+
+        // Format expiry date
+        const expiryDate = new Date(mandate.expires_at);
+        const isExpired = expiryDate < new Date();
+
+        card.innerHTML = `
+          <div class="card-title">
+            ${escapeHtml(mandate.principal)}
+            ${mandate.revoked ? '<span class="revoked-badge">REVOKED · გაუქმებული</span>' : ''}
+          </div>
+          <p><strong>Agent ID · აგენტის ID:</strong> <code>${escapeHtml(mandate.agent_id)}</code></p>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${progress}%; background-color: ${isExpired ? '#f87171' : '#2dd4bf'}"></div>
+          </div>
+          <p>${escapeHtml(mandate.spent.toFixed(2))} / ${escapeHtml(mandate.budget_total.toFixed(2))} GEL</p>
+          <div class="chips">
+            ${mandate.categories.map(cat => `<span class="chip">${escapeHtml(cat)}</span>`).join('')}
+          </div>
+          <div class="chips">
+            ${mandate.merchants.map(merchant => `<span class="chip">${escapeHtml(merchant)}</span>`).join('')}
+          </div>
+          <p><span class="rail">${escapeHtml(mandate.rail)}</span></p>
+          <p><strong>Per Purchase Cap · ყოველი შეძენის ლიმიტი:</strong> ${escapeHtml(mandate.per_purchase_cap.toFixed(2))} GEL</p>
+          <p><strong>Approval Threshold · დადასტურების ზღვარი:</strong> ${escapeHtml(mandate.approval_threshold.toFixed(2))} GEL</p>
+          <p><strong>Purchases · შეძენები:</strong> ${escapeHtml(mandate.purchases)} / ${escapeHtml(mandate.max_purchases)}</p>
+          <p><strong>Expires At · ვადა:</strong> ${formatDate(mandate.expires_at)}</p>
+          <p><strong>Passport JTI · პასპორტის JTI:</strong> <code>${escapeHtml(mandate.passport_jti)}</code></p>
+          ${!mandate.revoked ? `<button class="btn-revoke" data-mandate-id="${escapeHtml(mandate.mandate_id)}">გაუქმება · Revoke</button>` : ''}
+        `;
+
+        mandatesContainer.appendChild(card);
+      });
+
+      // Add event listeners to revoke buttons
+      document.querySelectorAll('.btn-revoke').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const mandateId = e.target.dataset.mandateId;
+
+          try {
+            const response = await fetch(`/api/mandates/${mandateId}/revoke`, { method: 'POST' });
+            if (response.ok) {
+              await refreshData();
+            } else {
+              showToast('Failed to revoke mandate · მანდატის გაუქმება შეუძლებელია');
+            }
+          } catch (error) {
+            console.error('Error revoking mandate:', error);
+            showToast('Network error · ქსელის შეცდომა');
+          }
+        });
+      });
+    }
+
+    // Render payments panel
+    function renderPayments(payments) {
+      if (JSON.stringify(lastPayments) === JSON.stringify(payments)) return;
+      lastPayments = payments;
+
+      paymentsContainer.innerHTML = '';
+
+      if (!payments || payments.length === 0) {
+        paymentsContainer.innerHTML = '<p>არ არის გადახდის მოთხოვნები · No payment requests</p>';
+        return;
+      }
+
+      payments.forEach(payment => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        // Status pill
+        const statusClass = `status-${payment.status}`;
+        const statusText = payment.status.replace('_', ' ');
+
+        // Gate decision
+        let gateDecision = '';
+        if (payment.gate && payment.gate.decision) {
+          gateDecision = `<p><strong>Gate Decision · გეიტის დადასტურება:</strong> ${escapeHtml(payment.gate.decision)}</p>`;
+          if (payment.gate.reasons && payment.gate.reasons.length > 0) {
+            gateDecision += `<ul>${payment.gate.reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`;
+          }
+        }
+
+        // Payment info
+        let paymentInfo = '';
+        if (payment.payment) {
+          const ref = escapeHtml(payment.payment.ref);
+          const explorerUrl = payment.payment.explorer_url;
+          const status = escapeHtml(payment.payment.status);
+          paymentInfo = `
+            <p><strong>Payment Reference · გადახდის ნომერი:</strong> ${ref}</p>
+            <p><strong>Status · სტატუსი:</strong> ${status}</p>
+            ${payment.payment.error ? `<p style="color:#f87171"><strong>შეცდომა · Error:</strong> ${escapeHtml(payment.payment.error)}</p>` : ''}
+            ${explorerUrl ? `<p><a href="${escapeHtml(explorerUrl)}" target="_blank">Explorer ↗</a></p>` : ''}
+          `;
+        }
+
+        // Approval summary
+        let approvalSummary = '';
+        if (payment.status === 'pending_human' && payment.approval_summary) {
+          approvalSummary = `
+            <div class="approval-summary">
+              <strong>დადასტურება საჭიროა · Approval needed (summary generated by the control plane, not the agent)</strong>
+              ${escapeHtml(payment.approval_summary)}
+            </div>
+          `;
+        }
+
+        // Items table
+        let itemsTable = '';
+        if (payment.items && payment.items.length > 0) {
+          itemsTable = `
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Item · ნივთი</th>
+                  <th>Qty · რაოდენობა</th>
+                  <th>Price · ფასი</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${payment.items.map(item => `
+                  <tr>
+                    <td>${escapeHtml(item.name)}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.price.toFixed(2)} GEL</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="card-title">
+            <span class="status-pill ${statusClass}">${escapeHtml(statusText)}</span>
+            ${escapeHtml(payment.merchant)}
+          </div>
+          ${itemsTable}
+          <p><strong>Total · სულ:</strong> ${escapeHtml(payment.total.toFixed(2))} GEL</p>
+          <p><span class="rail">${escapeHtml(payment.rail)}</span></p>
+          ${gateDecision}
+          <p class="agent-justification">აგენტის დასაბუთება · Agent justification: ${escapeHtml(payment.justification)}</p>
+          ${paymentInfo}
+          ${approvalSummary}
+          ${payment.status === 'pending_human' ? `
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+              <button class="btn-approve" data-payment-id="${escapeHtml(payment.id)}">დადასტურება · Approve</button>
+              <button class="btn-deny" data-payment-id="${escapeHtml(payment.id)}">უარყოფა · Deny</button>
+            </div>
+          ` : ''}
+        `;
+
+        paymentsContainer.appendChild(card);
+      });
+
+      // Add event listeners to approve/deny buttons
+      document.querySelectorAll('.btn-approve, .btn-deny').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const paymentId = e.target.dataset.paymentId;
+          const decision = e.target.classList.contains('btn-approve') ? 'approve' : 'deny';
+          
+          // Disable buttons
+          const buttons = e.target.parentElement.querySelectorAll('button');
+          buttons.forEach(b => b.disabled = true);
+          
+          try {
+            const response = await fetch(`/api/payments/${paymentId}/decision`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ decision })
+            });
+            
+            if (response.ok) {
+              await refreshData();
+            } else {
+              showToast(`Failed to ${decision} payment · გადახდის ${decision} შეუძლებელია`);
+            }
+          } catch (error) {
+            console.error('Error updating payment:', error);
+            showToast('Network error · ქსელის შეცდომა');
+          } finally {
+            // Re-enable buttons
+            buttons.forEach(b => b.disabled = false);
+          }
+        });
+      });
+    }
+
+    // Render events panel
+    function renderEvents(events) {
+      if (JSON.stringify(lastEvents) === JSON.stringify(events)) return;
+      lastEvents = events;
+
+      eventsContainer.innerHTML = '';
+
+      if (!events || events.length === 0) {
+        eventsContainer.innerHTML = '<p>არ არის მოვლენები · No events</p>';
+        return;
+      }
+
+      events.forEach(event => {
+        const row = document.createElement('div');
+        row.className = 'event-row';
+
+        // Determine tag color based on event type
+        let tagClass = 'tag-default';
+        if (event.type.includes('blocked') || event.type.includes('deny') || event.type.includes('denied') || 
+            event.type.includes('fail') || event.type.includes('revoked') || event.type.includes('quarantine')) {
+          tagClass = 'tag-blocked';
+        } else if (event.type.includes('pending') || event.type.includes('ask_human')) {
+          tagClass = 'tag-pending';
+        } else if (event.type.includes('paid') || event.type.includes('approve') || 
+                   event.type.includes('verified') || event.type.includes('issued')) {
+          tagClass = 'tag-paid';
+        }
+
+        row.innerHTML = `
+          <div class="event-time">${formatTime(event.ts)}</div>
+          <div class="event-type"><span class="event-tag ${tagClass}">${escapeHtml(event.type)}</span></div>
+          <div class="event-actor">${escapeHtml(event.actor)}</div>
+          <div class="event-summary">${escapeHtml(event.summary)}</div>
+          <div class="event-hash"><code>${escapeHtml(event.hash.substring(0, 10))}</code></div>
+        `;
+
+        eventsContainer.appendChild(row);
+      });
+    }
+
+    // Update chain badge
+    function updateChainBadge(chain) {
+      if (chain.ok) {
+        chainBadge.className = 'chain-badge ok';
+        chainBadge.innerHTML = `✓ ჯაჭვი მთლიანია · Chain intact (${chain.length})`;
+      } else {
+        chainBadge.className = 'chain-badge error';
+        chainBadge.innerHTML = `✗ Chain broken · ჯაჭვი დაზიანებულია`;
+      }
+    }
+
+    // Copy text to clipboard
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        copyNotification.textContent = 'Copied to clipboard · დაკოპირდა ბუფერში';
+        copyNotification.classList.add('show');
+        setTimeout(() => {
+          copyNotification.classList.remove('show');
+        }, 2000);
+      });
+    }
+
+    // Refresh data from API
+    async function refreshData() {
+      try {
+        const response = await fetch('/api/state');
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        
+        renderMandates(data.mandates || []);
+        renderPayments(data.payments || []);
+        renderEvents(data.events || []);
+        updateChainBadge(data.chain);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    }
+
+    // Initialize
+    async function init() {
+      await refreshData();
+      setInterval(refreshData, 1500);
+
+      // Toggle form visibility
+      toggleFormBtn.addEventListener('click', () => {
+        newMandateForm.classList.toggle('hidden');
+        toggleFormBtn.textContent = newMandateForm.classList.contains('hidden') ? '+ ახალი მანდატი · New mandate' : '- დამალვა · Hide form';
+      });
+
+      // Submit new mandate
+      submitMandateBtn.addEventListener('click', async () => {
+        const principal = document.getElementById('principal').value;
+        const budget_total = parseFloat(document.getElementById('budget_total').value);
+        const per_purchase_cap = parseFloat(document.getElementById('per_purchase_cap').value);
+        const approval_threshold = parseFloat(document.getElementById('approval_threshold').value);
+        const categories = document.getElementById('categories').value.split(',').map(c => c.trim()).filter(c => c);
+        const merchants = document.getElementById('merchants').value.split(',').map(m => m.trim()).filter(m => m);
+        const rail = document.getElementById('rail').value;
+        const test_card = document.getElementById('test_card').value;
+        const expires_in_hours = parseInt(document.getElementById('expires_in_hours').value);
+        const max_purchases = parseInt(document.getElementById('max_purchases').value);
+
+        try {
+          const response = await fetch('/api/mandates', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              principal,
+              budget_total,
+              per_purchase_cap,
+              approval_threshold,
+              categories,
+              merchants,
+              rail,
+              test_card,
+              expires_in_hours,
+              max_purchases
+            })
+          });
+
+          if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+          
+          const result = await response.json();
+          
+          // Display passport
+          passportResult.innerHTML = `
+            <p><strong>Passport · პასპორტი:</strong></p>
+            <div class="passport-jti">${escapeHtml(result.passport)}</div>
+            <button class="btn-copy" onclick="copyToClipboard('${escapeHtml(result.passport)}')">Copy · კოპირება</button>
+          `;
+          passportResult.classList.remove('hidden');
+          
+          // Reset form
+          document.getElementById('principal').value = 'Nino (demo user)';
+          document.getElementById('budget_total').value = '150';
+          document.getElementById('per_purchase_cap').value = '150';
+          document.getElementById('approval_threshold').value = '100';
+          document.getElementById('categories').value = 'ski,outdoor';
+          document.getElementById('merchants').value = 'gudauri-gear';
+          document.getElementById('expires_in_hours').value = '48';
+          document.getElementById('max_purchases').value = '1';
+          
+          // Refresh data
+          await refreshData();
+        } catch (error) {
+          console.error('Error creating mandate:', error);
+          showToast('Failed to create mandate · მანდატის შექმნა შეუძლებელია');
+        }
+      });
+    }
+
+    // Start the app
+    init();
+  </script>
+</body>
+</html>
