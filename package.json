@@ -8,12 +8,13 @@
     "control": "tsx src/control-plane/server.ts",
     "merchant": "tsx src/merchant/server.ts",
     "agent": "tsx src/agent/cli.ts",
-    "dev": "concurrently -n control,merchant -c blue,green \"npm:control\" \"npm:merchant\"",
+    "dev": "concurrently -k -n control,merchant,tbc -c blue,green,yellow \"npm:control\" \"npm:merchant\" \"npm:mocktbc\"",
     "demo": "tsx scripts/demo.ts",
     "test": "tsx --test tests/*.test.ts",
     "solana:setup": "tsx scripts/solana-setup.ts",
     "attacks": "tsx scripts/attacks.ts",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "mocktbc": "tsx src/payments/tbc-mock-server.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -31,5 +32,9 @@
     "concurrently": "^10.1.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5"
   }
 }

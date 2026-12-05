@@ -67,7 +67,7 @@ export const hashObject = (v: unknown) => sha256hex(canonical(v));
 export const nonce = (n = 16) => randomBytes(n).toString("hex");
 
 // ---------- JWKS / JWS ----------
-export type Jwk = { kty: "OKP"; crv: "Ed25519"; x: string; kid: string; alg: "EdDSA"; use: "sig" };
+export type Jwk = { kty: "OKP"; crv: "Ed25519"; x: string; kid: string; alg?: string; use?: string };
 export const toJwk = (kp: { kid: string; publicKey: string }): Jwk => ({
   kty: "OKP", crv: "Ed25519", x: kp.publicKey, kid: kp.kid, alg: "EdDSA", use: "sig",
 });

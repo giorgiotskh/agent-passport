@@ -2,6 +2,7 @@
 // Everything here is plain code the agent cannot talk its way around.
 import type { Mandate, Quote, Rail } from "../shared/types.ts";
 import { round2 } from "../shared/types.ts";
+import type { ChoiceAssessment } from "./alternatives.ts";
 
 export type GateInput = {
   mandate: Mandate | undefined;
@@ -12,6 +13,8 @@ export type GateInput = {
   quote: Quote;
   quoteSignatureOk: boolean;
   rail: Rail;
+  /** The gate's own comparison of the pick vs. merchant-signed alternatives (see alternatives.ts). */
+  choice?: ChoiceAssessment;
   now?: Date;
 };
 
@@ -60,17 +63,38 @@ export function evaluate(i: GateInput): GateDecision {
   check("per_purchase_cap", i.quote.total <= m.per_purchase_cap, `total ${i.quote.total} GEL vs per-purchase cap ${m.per_purchase_cap} GEL`, "ask");
   check("approval_threshold", i.quote.total <= m.approval_threshold, `total ${i.quote.total} GEL vs auto-approve threshold ${m.approval_threshold} GEL`, "ask");
 
+  for (const f of i.choice?.flags ?? []) check("choice_check", false, `choice check: ${f}`, "ask");
+  if (i.choice && !i.choice.flags.length) checks.push({ name: "choice_check", ok: true, detail: `pick is consistent with ${i.choice.considered} signed offers and the user's intent` });
+
   if (deny.length) return { decision: "deny", reasons: deny, checks };
   if (ask.length) return { decision: "ask_human", reasons: ask, checks };
   return { decision: "approve", reasons: ["all mandate checks passed"], checks };
 }
 
 /** The approval text the human sees is generated here from verified data, never from agent or merchant prose. */
-export function approvalSummary(m: Mandate, q: Quote, rail: Rail, reasons: string[]): string {
-  const items = q.items.map((it) => `${it.name} ×${it.qty} — ${it.unit_price} GEL [${it.category}]`).join("; ");
+export type ApprovalCard = {
+  merchant: string; total: number; rail: Rail; remaining_budget: number;
+  items: { name: string; qty: number; unit_price: number; category: string }[];
+  reasons: string[];
+  alternatives: { product_id: string; name: string; price: number; rating: number; why: string }[];
+};
+
+export function approvalCard(m: Mandate, q: Quote, rail: Rail, reasons: string[], choice?: ChoiceAssessment): ApprovalCard {
+  return {
+    merchant: q.merchant, total: q.total, rail, remaining_budget: round2(m.budget_total - m.spent),
+    items: q.items.map((it) => ({ name: it.name, qty: it.qty, unit_price: it.unit_price, category: it.category })),
+    reasons,
+    alternatives: (choice?.alternatives ?? []).map((a) => ({ product_id: a.product_id, name: a.name, price: a.price, rating: a.rating, why: a.why })),
+  };
+}
+
+export function approvalSummary(m: Mandate, q: Quote, rail: Rail, reasons: string[], choice?: ChoiceAssessment): string {
+  const c = approvalCard(m, q, rail, reasons, choice);
+  const items = c.items.map((it) => `${it.name} ×${it.qty} — ${it.unit_price} GEL [${it.category}]`).join("; ");
+  const alts = c.alternatives.map((a) => `${a.name} — ${a.price} GEL, ★${a.rating} (${a.why})`);
   return (
-    `მერჩანტი: ${q.merchant} · ჯამი: ${q.total} GEL · არხი: ${rail.toUpperCase()}\n` +
-    `Merchant: ${q.merchant} · Total: ${q.total} GEL · Rail: ${rail.toUpperCase()} · Remaining budget: ${round2(m.budget_total - m.spent)} GEL\n` +
-    `Items: ${items}\nWhy you are asked: ${reasons.join("; ")}`
+    `მერჩანტი: ${c.merchant} · ჯამი: ${c.total} ₾ · არხი: ${rail.toUpperCase()} · დარჩენილი ბიუჯეტი: ${c.remaining_budget} ₾\n` +
+    `Items: ${items}\nWhy you are asked: ${reasons.join("; ")}` +
+    (alts.length ? `\nAlternatives (merchant-signed offers): ${alts.join("; ")}` : "")
   );
 }

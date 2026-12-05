@@ -12,6 +12,7 @@ db.exec(`
   PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS mandates (id TEXT PRIMARY KEY, json TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS payments (id TEXT PRIMARY KEY, quote_id TEXT UNIQUE, json TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS flagged_products (merchant TEXT NOT NULL, product_id TEXT NOT NULL, rules TEXT NOT NULL, first_seen TEXT NOT NULL, hits INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (merchant, product_id));
   CREATE TABLE IF NOT EXISTS revocations (jti TEXT PRIMARY KEY, ts TEXT NOT NULL, reason TEXT);
   CREATE TABLE IF NOT EXISTS audit (
     seq INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, type TEXT NOT NULL, actor TEXT NOT NULL,
@@ -63,6 +64,20 @@ export const revocations = {
   },
   all(): string[] {
     return (db.prepare("SELECT jti FROM revocations").all() as { jti: string }[]).map((r) => r.jti);
+  },
+};
+
+/** Products whose merchant-provided text contained injection attempts (seen by the firewall). */
+export const flagged = {
+  add(merchant: string, productId: string, rules: string[]) {
+    db.prepare(`INSERT INTO flagged_products (merchant, product_id, rules, first_seen) VALUES (?, ?, ?, ?)
+      ON CONFLICT(merchant, product_id) DO UPDATE SET hits = hits + 1, rules = excluded.rules`).run(merchant, productId, rules.join(","), new Date().toISOString());
+  },
+  set(merchant: string): Set<string> {
+    return new Set((db.prepare("SELECT product_id FROM flagged_products WHERE merchant = ?").all(merchant) as { product_id: string }[]).map((r) => r.product_id));
+  },
+  all(): { merchant: string; product_id: string; rules: string; first_seen: string; hits: number }[] {
+    return db.prepare("SELECT * FROM flagged_products ORDER BY first_seen DESC").all() as any[];
   },
 };
 

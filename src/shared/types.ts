@@ -5,6 +5,9 @@ export const ISSUER = "agent-passport-issuer";
 
 export type Rail = "tbc" | "solana";
 
+/** What the user actually wants (structured, so the gate can check the agent's pick against it). */
+export type Intent = { product_type?: string; preference?: "balanced" | "cheapest" | "best_rated"; max_price?: number; min_rating?: number; note?: string };
+
 /** Intent mandate (AP2-style): what the human allows the agent to do. */
 export type Mandate = {
   mandate_id: string;
@@ -20,7 +23,9 @@ export type Mandate = {
   categories: string[];
   merchants: string[];
   rail: Rail;
-  test_card: string;
+  /** TBC saved-card id (recId) the signer may charge; null = hosted TBC checkout page (human enters the card). */
+  tbc_rec_id: string | null;
+  intent: Intent;
   max_purchases: number;
   purchases: number;
   expires_at: string;
@@ -44,6 +49,7 @@ export type PassportClaims = {
     categories: string[];
     merchants: string[];
     rails: Rail[];
+    intent: Intent;
   };
   iat: number;
   exp: number;
@@ -77,6 +83,8 @@ export type CartMandateClaims = {
   currency: "GEL";
   rail: Rail;
   approved_by: "gate" | "human";
+  /** hash of the intent mandate (the user's limits); goes into the Solana memo */
+  mandate_hash: string;
   iat: number;
   exp: number;
 };
@@ -97,10 +105,17 @@ export type PaymentRequest = {
   status: PaymentStatus;
   gate: { decision: "approve" | "deny" | "ask_human"; reasons: string[] };
   approval_summary: string;
+  approval?: {
+    merchant: string; total: number; rail: Rail; remaining_budget: number;
+    items: { name: string; qty: number; unit_price: number; category: string }[];
+    reasons: string[]; alternatives: { product_id: string; name: string; price: number; rating: number; why: string }[];
+  };
   justification: string;
+  attempts: number;
   cart_mandate?: string;
   order_id?: string;
-  payment: null | { rail: Rail; ref: string; status: string; explorer_url?: string; error?: string };
+  payment: null | { rail: Rail; ref: string; status: string; explorer_url?: string; approval_url?: string; error?: string; result_code?: string; memo?: string };
+  refund?: { ref: string; explorer_url?: string; reason: string; at: string };
   created_at: string;
 };
 

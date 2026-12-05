@@ -6,7 +6,7 @@ import type { Mandate, Quote } from "../src/shared/types.ts";
 const mandate = (o: Partial<Mandate> = {}): Mandate => ({
   mandate_id: "m1", principal: "Nino", agent_id: "a1", agent_public_key: "x", agent_kid: "k", currency: "GEL",
   budget_total: 150, spent: 0, per_purchase_cap: 150, approval_threshold: 100, categories: ["ski"], merchants: ["gudauri-gear"],
-  rail: "tbc", test_card: "4111111111111111", max_purchases: 1, purchases: 0, expires_at: new Date(Date.now() + 3600e3).toISOString(),
+  rail: "tbc", tbc_rec_id: "rec_demo_visa_ok", intent: { preference: "balanced" }, max_purchases: 1, purchases: 0, expires_at: new Date(Date.now() + 3600e3).toISOString(),
   revoked: false, passport_jti: "pp1", created_at: new Date().toISOString(), ...o,
 });
 const quote = (price: number, category = "ski", o: Partial<Quote> = {}): Quote => ({
