@@ -57,3 +57,10 @@ test("all non-fixture catalog products are clean (no false positives)", () => {
     assert.equal(scanJson(findProduct(id)).result.verdict, "clean", id);
   }
 });
+
+test("the merchant-signed quote_jws is passed through untouched (it is verified by signature, not scanned as prose)", () => {
+  const jws = "eyJhbGciOiJFZERTQSJ9." + "A".repeat(200) + "." + "B".repeat(86);
+  const { result, sanitized } = scanJson({ quote: { total: 89 }, quote_jws: jws });
+  assert.equal(result.verdict, "clean");
+  assert.equal((sanitized as any).quote_jws, jws);
+});

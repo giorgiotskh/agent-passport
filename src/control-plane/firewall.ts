@@ -74,7 +74,8 @@ export function scanJson(value: unknown): { result: FirewallResult; sanitized: u
       return r.sanitized;
     }
     if (Array.isArray(v)) return v.map(walk);
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    // quote_jws is a merchant-signed token the gate verifies cryptographically; it looks like a base64 blob but is not prose.
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "quote_jws" ? x : walk(x)]));
     return v;
   };
   const sanitized = walk(value);
