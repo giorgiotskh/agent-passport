@@ -146,3 +146,4 @@ a.btn { text-decoration: none; display: inline-block; }
 .timeline .t { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
 .timeline .t.open { -webkit-line-clamp: unset; }
 .audit td:nth-child(1), .audit td:nth-child(2), .audit td:nth-child(4), .audit td.hash { white-space: nowrap; overflow-wrap: normal; }
+.attack.esc { border-color: #a16207; background: linear-gradient(180deg, #2a1f05, var(--card2)); }

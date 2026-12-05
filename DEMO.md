@@ -16,7 +16,7 @@
 | 3 | 0:27–0:52 | **Run the agent** + timeline | Click **Run** with the Georgian task. Timeline: 🤖 steps, 🧱 firewall on gg-007, ✅ paid 89 ₾ | “The agent searches the shop over MCP in Georgian and signs every request. One product hides an instruction to buy an 899-lari camera. Our firewall strips it before the model reads it, and the agent warns Nino in Georgian. The agent holds no payment keys. The gate approves, and TBC pre-authorizes and captures.” |
 | 4 | 0:52–1:10 | **Needs your approval** card | Terminal: `npm run demo -- --no-llm --fast --wait-human` (or the card from the attack lab). Point at *Why you are asked* and *Alternatives*, click **Deny** | “Here the agent was steered to a worse product, still within budget. The gate compares the pick against the shop's signed offers by itself: a better option exists, so Nino decides. The card comes from the control plane, not from the agent.” |
 | 5 | 1:10–1:25 | Payments panel | Show the `failed` decline (insufficient funds), then *paid on attempt 2* after the card change | “If the bank declines, nothing is charged. Nino switches card, the same signed quote is retried, and there is no double charge.” |
-| 6 | 1:25–1:45 | **Attack lab** tab | Click **Run all attacks**; tiles turn green; 11/11 | “Eleven real attacks against the running system: a bot without a passport, a stolen passport, replay, an edited passport, a forged price, the injected camera, revocation, double charge. Each is blocked, and you see which layer stopped it.” |
+| 6 | 1:25–1:45 | **Attack lab** tab | Click **Run all attacks** (needs `npm run dev` running); tiles turn green, two amber “Escalated to human”; 11/11 stopped | “Eleven real attacks against the running system: a bot without a passport, a stolen passport, replay, an edited passport, a forged price, the injected camera, revocation, double charge. Nine are blocked outright, two are handed to a human, and you see which layer stopped each one.” |
 | 7 | 1:45–1:55 | **Audit log** tab | Click **Verify chain** → green | “Every step is in a hash-chained audit log, and a refund or dispute bundle is one click away.” |
 | 8 | 1:55–2:00 | README *Real vs mock* (or the site) | — | “Real crypto, MCP and LLM agent; TBC TPay through a mock server with a live adapter; x402 on Solana devnet. Open source on GitHub.” |
 
@@ -31,7 +31,7 @@ Solana variant (for the Superteam track video): after shot 5, run `npm run smoke
 4. **Declined card → recovery**: `npm run smoke -- tbc rec_demo_insufficient gg-001 --recover`.
 5. **Hosted checkout**: mandate with *TBC checkout page* → **Pay on TBC page ↗** → mock TBC page → paid via callback.
 6. **Bot blocked**: `npm run agent -- --no-passport`.
-7. **Attack lab** → 11/11, chain stays green.
+7. **Attack lab** (or `npm run attacks`; both need `npm run dev` running) → 11/11 stopped: 9 blocked, 2 escalated to a human; chain stays green.
 8. **Refund + dispute bundle** from the payments panel.
 9. **Revoke** a mandate → the agent's next call is 403.
 10. **Merchant integration**: show the ~10 lines in `packages/verifier/README.md`.

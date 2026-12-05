@@ -304,13 +304,15 @@
   // ---------- attack lab ----------
   function renderLab(run) {
     const res = (run?.results ?? []).filter((r) => r && r.n != null);
-    const blocked = res.filter((r) => r.blocked).length;
+    const stopped = res.filter((r) => r.blocked).length, esc2 = res.filter((r) => r.escalated).length, blocked = stopped - esc2;
     $("#labSummary").innerHTML = run ? `
-      <div class="big-stat"><b style="color:var(--green)">${blocked}/${res.length}</b>${esc(t("blocked"))}</div>
-      <div class="big-stat"><b style="color:${res.length - blocked ? "var(--red)" : "var(--muted)"}">${res.length - blocked}</b>${esc(t("not_blocked"))}</div>
+      <div class="big-stat"><b style="color:var(--green)">${stopped}/${res.length}</b>${esc(t("stopped"))}</div>
+      <div class="big-stat"><b style="color:var(--green)">${blocked}</b>${esc(t("blocked"))}</div>
+      <div class="big-stat"><b style="color:var(--amber)">${esc2}</b>${esc(t("escalated"))}</div>
+      <div class="big-stat"><b style="color:${res.length - stopped ? "var(--red)" : "var(--muted)"}">${res.length - stopped}</b>${esc(t("not_blocked"))}</div>
       <div class="big-stat"><b>${run.status === "running" ? "⏳" : "✓"}</b>${esc(run.status === "running" ? t("running") : t("finished"))}</div>` : "";
-    $("#attackGrid").innerHTML = res.map((r) => `<div class="attack ${r.blocked ? "ok" : "fail"}">
-      <span class="verdict" style="color:${r.blocked ? "var(--green)" : "var(--red)"}">${r.blocked ? "🛡 " + esc(t("blocked")) : "✕ " + esc(t("not_blocked"))}</span>
+    $("#attackGrid").innerHTML = res.map((r) => `<div class="attack ${r.escalated ? "esc" : r.blocked ? "ok" : "fail"}">
+      <span class="verdict" style="color:${r.escalated ? "var(--amber)" : r.blocked ? "var(--green)" : "var(--red)"}">${r.escalated ? "✋ " + esc(t("escalated")) : r.blocked ? "🛡 " + esc(t("blocked")) : "✕ " + esc(t("not_blocked"))}</span>
       <div class="n">#${esc(r.n)}</div>
       <div class="name">${esc(lang === "ka" && r.attack_ka ? r.attack_ka : r.attack)}</div>
       <span class="layer">${esc(r.layer)}</span>
