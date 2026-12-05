@@ -106,7 +106,7 @@
 | LLM | any OpenAI-compatible endpoint with tool calling: local **Ollama `qwen3-coder:30b`** (default) or **Gemini 2.5 Flash** free tier |
 | Payments | TBC E-Commerce **TPay** API client (+ local mock server); **Solana devnet** via `@solana/web3.js` + Memo program |
 | UI | plain HTML/CSS/JS, Georgian + English, no framework |
-| Tests | `node:test` via `tsx --test` (37 tests) + live red-team suite (11 attacks) |
+| Tests | `node:test` via `tsx --test` (39 tests) + live red-team suite (11 attacks) |
 
 ## 5. Standards used (and how honestly)
 
@@ -192,7 +192,7 @@ Requirements: **Node.js ≥ 22.5**, and for the agent an LLM with tool calling (
 git clone https://github.com/giorgiotskh/agent-passport && cd agent-passport
 npm install
 cp .env.example .env              # pick the LLM; TBC_MODE=mock is the default
-npm test                          # 37 unit tests
+npm test                          # 39 unit tests
 
 npm run dev                       # control plane + dashboard :4000, merchant :4001, TBC mock :4002
 # open http://localhost:4000
@@ -224,6 +224,8 @@ npm run solana:setup              # creates devnet keys, prints the payer addres
 npm run solana:setup              # seeds the merchant account
 npm run smoke -- solana           # x402: 402 → transfer with memo → on-chain verification; prints the Explorer link
 ```
+
+**Telegram approvals (optional):** set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (a private chat) in `.env`. Approval cards then also arrive in Telegram with Approve / Deny buttons. Decisions go through the same check as the dashboard, so hard limits still apply, and presses from other chats are refused. Uses long polling, so no public URL is needed.
 
 **Live TBC (optional):** set `TBC_MODE=live`, `TBC_API_KEY`, `TBC_CLIENT_ID`, `TBC_CLIENT_SECRET` in `.env` (from developers.tbcbank.ge), expose `MERCHANT_URL` publicly for callbacks, and read [docs/tbc-tpay-notes.md](docs/tbc-tpay-notes.md) first.
 

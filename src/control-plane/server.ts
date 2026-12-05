@@ -16,6 +16,7 @@ import { loadOrCreateKey, toJwk, signJws, verifyJws, hashObject, nonce, decodeJw
 import { agentPassportGuard, cachedJwks } from "../shared/passport-verify.ts";
 import { ISSUER, MERCHANT_URL, MERCHANT_ID, round2, type Mandate, type PassportClaims, type PaymentRequest, type Quote, type Rail, type CartMandateClaims, type Intent } from "../shared/types.ts";
 import { mandates, payments, revocations, audit, flagged } from "./store.ts";
+import { startTelegramApprovals } from "./telegram.ts";
 import { evaluate, approvalSummary, approvalCard } from "./gate.ts";
 import { assessChoice, type Offer } from "./alternatives.ts";
 import { scanText, scanJson } from "./firewall.ts";
@@ -208,6 +209,7 @@ async function handlePaymentRequest(claims: PassportClaims, a: { quote_jws: stri
   payments.put(pr);
   const tag = g.decision === "approve" ? "gate_approve" : g.decision === "deny" ? "gate_deny" : "gate_ask_human";
   audit.append(tag, "mandate-gate", `${existing ? "retry: " : ""}${pr.total} GEL at ${pr.merchant}: ${g.reasons.join("; ")}`, { payment_request_id: pr.id, quote_id: pr.quote_id, mandate_id: pr.mandate_id, checks: g.checks, alternatives: choice?.alternatives ?? [] });
+  if (pr.status === "pending_human" && pr.approval) void telegram?.notify(pr.id, pr.approval, pr.justification);
   if (g.decision === "approve") await Promise.race([executePayment(pr, "gate"), sleep(20_000)]);
   return publicView(payments.get(pr.id)!);
 }
@@ -345,32 +347,38 @@ app.post("/api/mandates/:id/payment-method", async (c) => {
   return c.json({ ok: true, tbc_rec_id: m.tbc_rec_id });
 });
 
-app.post("/api/payments/:id/decision", async (c) => {
-  const pr = payments.get(c.req.param("id"));
-  const { decision } = await c.req.json<{ decision: "approve" | "deny" }>();
-  if (!pr) return c.json({ error: "not_found" }, 404);
-  if (pr.status !== "pending_human") return c.json({ error: `not pending (status ${pr.status})` }, 409);
+// Human decision on a pending payment (dashboard or Telegram). The human can lift soft limits (threshold, cap,
+// choice check), never hard ones (budget, category, revocation, expiry, signatures).
+async function decide(id: string, decision: "approve" | "deny", via: string): Promise<{ error?: string; status?: number; view?: ReturnType<typeof publicView> }> {
+  const pr = payments.get(id);
+  if (!pr) return { error: "not_found", status: 404 };
+  if (pr.status !== "pending_human") return { error: `not pending (status ${pr.status})`, status: 409 };
   const m = mandates.get(pr.mandate_id);
   if (decision === "approve") {
-    // The human can lift soft limits (threshold, cap, choice check), never hard ones (budget, category, revocation, expiry, signatures).
     const g = evaluate({ mandate: m, passportOk: true, passportJti: m?.passport_jti ?? "", revoked: m ? revocations.has(m.passport_jti) : true, quote: pr.quote, quoteSignatureOk: true, rail: pr.rail });
     if (g.decision === "deny") {
       pr.status = "denied";
       pr.gate.reasons.push(`human approved, but hard limits still fail: ${g.reasons.join("; ")}`);
       payments.put(pr);
       audit.append("human_approval_overruled", "mandate-gate", `human approved but a hard limit fails: ${g.reasons.join("; ")}`, { payment_request_id: pr.id });
-      return c.json(publicView(pr));
+      return { view: publicView(pr) };
     }
-    audit.append("human_approved", "user", `human approved ${pr.total} GEL at ${pr.merchant}`, { payment_request_id: pr.id });
+    audit.append("human_approved", "user", `human approved ${pr.total} GEL at ${pr.merchant} (${via})`, { payment_request_id: pr.id });
     pr.status = "approved";
     payments.put(pr);
     void executePayment(pr, "human");
   } else {
     pr.status = "denied";
     payments.put(pr);
-    audit.append("human_denied", "user", `human denied ${pr.total} GEL at ${pr.merchant}`, { payment_request_id: pr.id });
+    audit.append("human_denied", "user", `human denied ${pr.total} GEL at ${pr.merchant} (${via})`, { payment_request_id: pr.id });
   }
-  return c.json(publicView(pr));
+  return { view: publicView(pr) };
+}
+
+app.post("/api/payments/:id/decision", async (c) => {
+  const { decision } = await c.req.json<{ decision: "approve" | "deny" }>();
+  const r = await decide(c.req.param("id"), decision === "approve" ? "approve" : "deny", "dashboard");
+  return r.error ? c.json({ error: r.error }, r.status as 404 | 409) : c.json(r.view);
 });
 
 // User-initiated refund from the dashboard (e.g. the item arrived damaged).
@@ -520,6 +528,8 @@ app.get("/api/demo/runs/:id", (c) => {
   const r = runs.get(c.req.param("id"));
   return r ? c.json(r) : c.json({ error: "not_found" }, 404);
 });
+
+const telegram = startTelegramApprovals((id, d) => decide(id, d, "telegram").then((r) => r.error ?? r.view?.status ?? ""), (e) => audit.append("telegram_error", "control-plane", e));
 
 serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () => {
   audit.append("control_plane_started", "control-plane", `control plane up; issuer key ${issuerKey.kid}; TBC ${tbcMode}; audit chain ${audit.verifyChain().ok ? "intact" : "BROKEN"}`);
