@@ -318,7 +318,9 @@ app.post("/api/mandates", async (c) => {
 });
 
 app.get("/api/agents/:agentId/passport", (c) => {
-  const m = mandates.all().find((x) => x.agent_id === c.req.param("agentId") && !x.revoked && new Date(x.expires_at) > new Date() && passportsByMandate.has(x.mandate_id));
+  // newest active mandate wins: the passport the user issued last is the one the agent uses
+  const m = mandates.all().filter((x) => x.agent_id === c.req.param("agentId") && !x.revoked && new Date(x.expires_at) > new Date() && passportsByMandate.has(x.mandate_id))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   return m ? c.json({ passport: passportsByMandate.get(m.mandate_id), mandate_id: m.mandate_id }) : c.json({ error: "no active passport" }, 404);
 });
 
