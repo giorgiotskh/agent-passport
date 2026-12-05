@@ -510,6 +510,10 @@ app.post("/api/demo/run-agent", async (c) => {
   return c.json(startRun("agent", ["src/agent/cli.ts", ...(no_firewall ? ["--no-firewall"] : []), t]));
 });
 app.post("/api/demo/run-attacks", (c) => (demoEnabled ? c.json(startRun("attacks", ["scripts/attacks.ts", "--json"])) : c.json({ error: "demo endpoints disabled" }, 403)));
+app.get("/api/demo/latest/:kind", (c) => {
+  const r = [...runs.values()].filter((x) => x.kind === c.req.param("kind")).at(-1);
+  return r ? c.json(r) : c.json({ error: "not_found" }, 404);
+});
 app.get("/api/demo/runs/:id", (c) => {
   const r = runs.get(c.req.param("id"));
   return r ? c.json(r) : c.json({ error: "not_found" }, 404);
