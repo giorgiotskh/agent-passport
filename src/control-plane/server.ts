@@ -92,6 +92,9 @@ function signCartMandate(pr: PaymentRequest, m: Mandate, approvedBy: "gate" | "h
 // Budget reservation: the gate reads `spent`, which only grows once a payment completes, so two concurrent approvals could both
 // pass against the same remaining budget. Check-and-reserve is synchronous (no await in between), hence atomic in this process.
 const inFlight = new Map<string, Map<string, number>>(); // mandate_id → payment_request_id → total
+for (const p of payments.all().filter((p) => p.status === "paying")) {
+  inFlight.set(p.mandate_id, (inFlight.get(p.mandate_id) ?? new Map()).set(p.id, p.total));
+}
 async function executePayment(prIn: PaymentRequest, approvedBy: "gate" | "human") {
   const pr = payments.get(prIn.id)!;
   const m = mandates.get(pr.mandate_id)!;
@@ -105,7 +108,18 @@ async function executePayment(prIn: PaymentRequest, approvedBy: "gate" | "human"
   }
   inFlight.set(m.mandate_id, (inFlight.get(m.mandate_id) ?? new Map()).set(pr.id, pr.total));
   try { await executePaymentInner(pr, m, approvedBy); }
-  finally { inFlight.get(m.mandate_id)?.delete(pr.id); }
+  catch {
+    if (!pr.order_id && !pr.payment?.ref) {
+      fail(pr, "Merchant unavailable before payment started. Restart the merchant and retry.");
+    } else {
+      // A lost response is not proof that no money moved. Keep the reservation and prohibit a new attempt.
+      pr.payment = { ...(pr.payment ?? { rail: pr.rail, ref: "-", status: "unknown" }),
+        error: "Payment status unknown after a service interruption. Check the merchant or bank before retrying." };
+      payments.put(pr);
+      audit.append("payment_interrupted", "signer", "Service interrupted; payment outcome unknown, budget remains reserved", { payment_request_id: pr.id, order_id: pr.order_id });
+    }
+  }
+  finally { if (pr.status !== "paying") inFlight.get(m.mandate_id)?.delete(pr.id); }
 }
 async function executePaymentInner(pr: PaymentRequest, m: Mandate, approvedBy: "gate" | "human") {
   pr.status = "paying";
