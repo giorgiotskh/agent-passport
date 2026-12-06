@@ -25,6 +25,9 @@ try{
   smoke=launch("scripts/smoke.ts");
   const smokeExit=new Promise<number>((resolve,reject)=>{smoke!.once("exit",code=>code===null?reject(new Error("smoke terminated by signal")):resolve(code));});
   const db=new DatabaseSync(bankDb);let payId="";
+  const mdb=new DatabaseSync(merchantDb);
+  await wait(async()=>{try{return !!mdb.prepare("SELECT order_id FROM merchant_orders LIMIT 1").get();}catch{return false;}});
+  const order=JSON.parse((mdb.prepare("SELECT json FROM merchant_orders LIMIT 1").get() as {json:string}).json);
   await wait(async()=>{try{const row=db.prepare("SELECT json FROM mock_tbc_payments LIMIT 1").get() as {json:string}|undefined;if(!row)return false;const p=JSON.parse(row.json);payId=p.payId;return p.status==="Processing"||p.status==="WaitingConfirm";}catch{return false;}});
   stop(merchant);merchant=undefined;
   await new Promise(r=>setTimeout(r,850)); // allow the mock authorization to settle without its callback receiver
@@ -34,8 +37,8 @@ try{
   await wait(async()=>{const r=await fetch(`${CONTROL_URL}/api/state`);const s=await r.json() as any;return s.payments.some((p:any)=>p.order_id===order.order_id&&p.status==="paid");});
   const orderRow=db.prepare("SELECT json FROM mock_tbc_payments WHERE pay_id=?").get(payId) as {json:string};
   const payment=JSON.parse(orderRow.json);if(payment.status!=="Succeeded")throw new Error(`bank payment status ${payment.status}`);
-  const mdb=new DatabaseSync(merchantDb);const order=JSON.parse((mdb.prepare("SELECT json FROM merchant_orders LIMIT 1").get() as {json:string}).json);
-  if(order.status!=="paid")throw new Error(`merchant status ${order.status}`);
+  const reloadedOrder=JSON.parse((mdb.prepare("SELECT json FROM merchant_orders WHERE order_id=?").get(order.order_id) as {json:string}).json);
+  if(reloadedOrder.status!=="paid")throw new Error(`merchant status ${reloadedOrder.status}`);
   stop(merchant);merchant=undefined;stop(bank);bank=undefined;await new Promise(r=>setTimeout(r,250));
   bank=launch("src/payments/tbc-mock-server.ts");merchant=launch("src/merchant/server.ts");await wait(async()=>await ready(`${MERCHANT_URL}/.well-known/jwks.json`));
   const check=await fetch(`${MERCHANT_URL}/api/orders/${order.order_id}`);if(check.status!==200||(await check.json() as any).status!=="paid")throw new Error("paid order not restored after restart");
