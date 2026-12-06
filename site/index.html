@@ -7,7 +7,11 @@
   <meta name="description" content="Agent Passport: a trust layer for AI shopping agents in Georgia. Signed agent passports, mandates with human approval, prompt-injection defence, TBC and Solana payments." />
   <meta property="og:title" content="Agent Passport" />
   <meta property="og:description" content="Trust layer for AI agents that pay in Georgia: passports, mandates, human approval, TBC + Solana." />
-  <meta property="og:image" content="img/dashboard-en.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://agent-passport-76j.pages.dev/" />
+  <meta property="og:image" content="https://agent-passport-76j.pages.dev/video/poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://agent-passport-76j.pages.dev/video/poster.jpg" />
   <link rel="icon" href="img/logo.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -38,6 +42,7 @@
           <span class="en">Agent Passport is a trust layer for AI shopping agents: an issuer-signed “passport”, a mandate enforced by code rather than by the model, human approval when it matters, and payment via TBC or Solana.</span>
         </p>
         <div class="cta">
+          <a class="btn big watch" href="video/"><span class="ka">▶ ნახეთ 2-წუთიანი ვიდეო</span><span class="en">▶ Watch the 2-min video</span></a>
           <a class="btn primary big" href="demo/index.html"><span class="ka">სცადეთ დემო ↗</span><span class="en">Try the demo ↗</span></a>
           <a class="btn" href="https://github.com/giorgiotskh/agent-passport"><span class="ka">კოდი GitHub-ზე</span><span class="en">Code on GitHub</span></a>
           <a class="btn" href="#demo"><span class="ka">ვიდეო და სკრინშოტები</span><span class="en">Video & screenshots</span></a>
@@ -166,9 +171,10 @@ app.post("/agent/checkout", (c) =&gt; {
           <a class="btn small" href="demo/index.html" target="_blank" rel="noopener"><span class="ka">სრულ ეკრანზე ↗</span><span class="en">Open full screen ↗</span></a></div>
         <iframe src="demo/index.html" title="Agent Passport interactive demo" loading="lazy"></iframe>
       </div>
-      <div class="video"><!-- TODO: paste the YouTube/Loom embed of the 2-minute video here -->
-        <p><span class="ka">ვიდეო მალე დაემატება.</span><span class="en">Video coming soon.</span></p>
-      </div>
+      <a class="video video-card" href="video/">
+        <img src="video/poster.jpg" alt="" loading="lazy" />
+        <span class="vc-play"><span class="ka">▶ ნახეთ 2-წუთიანი ვიდეო</span><span class="en">▶ Watch the 2-min video</span></span>
+      </a>
             <div class="shots">
         <figure><a href="img/dashboard-en.png" target="_blank" rel="noopener" class="shot-link"><img src="img/dashboard-en.png" alt="" loading="lazy" /></a><figcaption><span class="ka">დადასტურების ბარათი ალტერნატივებით (რეალური გაშვება)</span><span class="en">Approval card with alternatives (real run)</span></figcaption></figure>
         <figure><a href="img/attack-lab.png" target="_blank" rel="noopener" class="shot-link"><img src="img/attack-lab.png" alt="" loading="lazy" /></a><figcaption><span class="ka">შეტევების ლაბორატორია: 11/11 შეჩერებულია</span><span class="en">Attack lab: 11/11 stopped</span></figcaption></figure>
