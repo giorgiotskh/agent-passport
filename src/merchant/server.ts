@@ -21,6 +21,7 @@ import { CONTROL_URL, MERCHANT_ID, MERCHANT_URL, ISSUER, round2, type Quote, typ
 import { PRODUCTS, findProduct, searchProducts, PRODUCT_TYPES } from "./catalog.ts";
 import { loadKeypair, lamportsForGel, verifyPayment, sendPayment, explorerTx, classifySolanaError } from "../payments/solana.ts";
 import { TbcClient, tbcConfigFromEnv, approvalUrl, TbcApiError, RESULT_CODES, type TbcPaymentDetails } from "../payments/tbc-client.ts";
+import { openJsonStore, serviceDbPath } from "../shared/json-store.ts";
 
 const PORT = Number(process.env.MERCHANT_PORT ?? 4001);
 const key = loadOrCreateKey("merchant", "merchant");
@@ -48,11 +49,14 @@ type Order = {
   refund?: { ref: string; explorer_url?: string; reason: string }; payer?: string; created_at: string;
   history: { at: string; status: string; note?: string }[]; last_sync?: number;
 };
-const quotes = new Map<string, { quote: Quote; jws: string }>();
-const orders = new Map<string, Order>();
+const quoteDb=openJsonStore(serviceDbPath("merchant"),"merchant_quotes","quote_id");
+const orderDb=openJsonStore(serviceDbPath("merchant"),"merchant_orders","order_id");
+const quotes = new Map(quoteDb.all<{quote_id:string;quote:Quote;jws:string}>().map(q=>[q.quote_id,{quote:q.quote,jws:q.jws}]));
+const orders = new Map(orderDb.all<Order>().map(o=>[o.order_id,o]));
 const setStatus = (o: Order, status: Order["status"], note?: string) => {
   o.status = status;
   o.history.push({ at: new Date().toISOString(), status, note });
+  orderDb.put(o.order_id,o);
 };
 
 function productView(p: (typeof PRODUCTS)[number], full = false) {
@@ -103,6 +107,7 @@ function buildMcp(claims: PassportClaims) {
     };
     const jws = signJws(quote, key, "quote");
     quotes.set(quote.quote_id, { quote, jws });
+    quoteDb.put(quote.quote_id,{quote_id:quote.quote_id,quote,jws});
     await report("quote_created", `quote ${quote.quote_id}: ${lines.map((l) => `${l.product_id}×${l.qty}`).join(", ")} = ${quote.total} GEL`, { quote_id: quote.quote_id, mandate_id: claims.mandate_id, total: quote.total });
     return json({ quote, quote_jws: jws });
   });
@@ -211,6 +216,7 @@ app.post("/api/orders", async (c) => {
   };
   setStatus(o, "awaiting_payment", "cart mandate verified");
   orders.set(o.order_id, o);
+  orderDb.put(o.order_id,o);
   await report("order_created", `order ${o.order_id} (${o.quote.total} GEL, ${o.rail}) awaiting payment`, { order_id: o.order_id, quote_id: o.quote.quote_id, mandate_id: o.mandate_id });
   return c.json(orderView(o));
 });
@@ -231,6 +237,7 @@ async function applyTbcStatus(o: Order, d: TbcPaymentDetails) {
   if (!att) return;
   att.status = d.status;
   att.result_code = d.resultCode ?? null;
+  orderDb.put(o.order_id,o);
   if (o.status !== "awaiting_payment") return;
   if (d.status === "WaitingConfirm") {
     if (Math.abs(d.amount - o.quote.total) > 0.001) {
@@ -244,6 +251,7 @@ async function applyTbcStatus(o: Order, d: TbcPaymentDetails) {
   if (d.status === "Succeeded") {
     o.payment = { ref: d.payId, detail: { resultCode: d.resultCode, card: d.recurringCard?.cardMask ?? null, transactionId: d.transactionId } };
     setStatus(o, "paid", "TBC pre-authorization completed (captured)");
+    orderDb.put(o.order_id,o);
     await report("payment_verified_tbc", `order ${o.order_id} paid via TBC ${tbc.cfg.mode} (${d.payId}): pre-auth → completion`, { order_id: o.order_id, pay_id: d.payId, mode: tbc.cfg.mode });
   } else if (d.status === "Failed" || d.status === "Expired") {
     setStatus(o, "payment_failed", d.resultCode ?? d.status);
@@ -292,6 +300,7 @@ app.post("/api/orders/:id/pay", async (c) => {
       if (b.method.type === "saved_card") {
         const r = await tbc.executeSavedCard({ recId: b.method.rec_id, money: { amount: o.quote.total, currency: "GEL" }, preAuth: true, merchantPaymentId: `${o.order_id}-${n}`, extra: o.order_id.slice(0, 25) });
         o.attempts.push({ pay_id: r.payId, method: "saved_card", status: r.status, at: new Date().toISOString() });
+        orderDb.put(o.order_id,o);
         await report("payment_created_tbc", `TBC saved-card payment ${r.payId} for ${o.order_id} (pre-auth, attempt ${n})`, { order_id: o.order_id, pay_id: r.payId });
       } else {
         const r = await tbc.createPayment({
@@ -299,6 +308,7 @@ app.post("/api/orders/:id/pay", async (c) => {
           preAuth: true, merchantPaymentId: `${o.order_id}-${n}`, language: "KA", description: `Gudauri Gear ${o.order_id}`.slice(0, 30), expirationMinutes: 12,
         });
         o.attempts.push({ pay_id: r.payId, method: "hosted", status: r.status, approval_url: approvalUrl(r), at: new Date().toISOString() });
+        orderDb.put(o.order_id,o);
         await report("payment_created_tbc", `TBC hosted checkout ${r.payId} for ${o.order_id}: waiting for the customer on TBC's page`, { order_id: o.order_id, pay_id: r.payId, approval_url: approvalUrl(r) });
       }
     } catch (e) {
@@ -334,6 +344,7 @@ app.post("/api/orders/:id/pay", async (c) => {
   o.payment = { ref: sig, explorer_url: explorerTx(sig), detail: { lamports: v.lamports, slot: v.slot, memo: v.memo } };
   o.payer = v.payer;
   setStatus(o, "paid", "verified on Solana devnet before release");
+  orderDb.put(o.order_id,o);
   await report("payment_verified_onchain", `order ${o.order_id} paid on Solana devnet (${v.lamports} lamports, memo bound to cart+mandate)`, { order_id: o.order_id, signature: sig, explorer_url: explorerTx(sig) });
   c.header("x-payment-response", Buffer.from(JSON.stringify({ success: true, transaction: sig, network: "solana-devnet", payer: v.payer })).toString("base64"));
   return c.json(orderView(o));
@@ -363,6 +374,7 @@ app.post("/api/orders/:id/refund", async (c) => {
     return c.json({ error: err }, 502);
   }
   setStatus(o, "refunded", v.payload.reason);
+  orderDb.put(o.order_id,o);
   await report("refund_completed", `order ${o.order_id} refunded via ${o.rail.toUpperCase()}`, { order_id: o.order_id, refund: o.refund });
   return c.json(orderView(o));
 });

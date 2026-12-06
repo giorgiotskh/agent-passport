@@ -7,6 +7,7 @@ import { serve } from "@hono/node-server";
 import { randomBytes } from "node:crypto";
 import type { TbcStatus } from "./tbc-client.ts";
 import { RESULT_CODES } from "./tbc-client.ts";
+import { openJsonStore, serviceDbPath } from "../shared/json-store.ts";
 
 const PORT = Number(process.env.MOCK_TBC_PORT ?? 4002);
 const SELF = `http://localhost:${PORT}`;
@@ -34,7 +35,8 @@ type Pay = {
   recurringCard: { recId: string; cardMask: string; expiryDate: string } | null; initiator: string; paymentMethod: number; description?: string;
   expiresAt: number; history: { at: string; status: TbcStatus; note?: string }[];
 };
-const pays = new Map<string, Pay>();
+const payDb=openJsonStore(serviceDbPath("mock-tbc"),"mock_tbc_payments","pay_id");
+const pays = new Map(payDb.all<Pay>().map(p=>[p.payId,p]));
 const tokens = new Set<string>();
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const id = () => `tpay-${randomBytes(7).toString("hex")}`;
@@ -42,6 +44,7 @@ const id = () => `tpay-${randomBytes(7).toString("hex")}`;
 function setStatus(p: Pay, s: TbcStatus, note?: string) {
   p.status = s;
   p.history.push({ at: new Date().toISOString(), status: s, note });
+  payDb.put(p.payId,p);
   console.log(`[mock-tbc] ${p.payId} → ${s}${note ? ` (${note})` : ""}`);
 }
 async function callback(p: Pay) {
@@ -102,6 +105,7 @@ app.post("/v1/tpay/payments", async (c) => {
   };
   setStatus(p, "Created", "web payment, waiting for the customer on the checkout page");
   pays.set(p.payId, p);
+  payDb.put(p.payId,p);
   setTimeout(() => { if (p.status === "Created") { setStatus(p, "Expired"); void callback(p); } }, p.expiresAt - Date.now());
   return c.json(view(p));
 });
@@ -112,6 +116,8 @@ app.post("/v1/tpay/payments/execution", async (c) => {
   if (!card) return c.json(problem(400, "Bad Request", "unknown recId", "decline_general"), 400);
   if (!b?.money?.amount) return c.json(problem(400, "Bad Request", "money is required"), 400);
   if (TEST_LIMIT && b.money.amount > TEST_LIMIT) return c.json(problem(400, "Bad Request", `test limit ${TEST_LIMIT} GEL exceeded`, "decline_general"), 400);
+  const existing=[...pays.values()].find(p=>p.merchantPaymentId===b.merchantPaymentId && !!b.merchantPaymentId);
+  if(existing)return c.json(view(existing));
   const p: Pay = {
     payId: id(), status: "Created", currency: "GEL", amount: r2(b.money.amount), confirmedAmount: 0, returnedAmount: 0, preAuth: !!b.preAuth,
     merchantPaymentId: b.merchantPaymentId, callbackUrl: DEFAULT_CALLBACK, resultCode: null, transactionId: null,
@@ -120,6 +126,7 @@ app.post("/v1/tpay/payments/execution", async (c) => {
   };
   setStatus(p, "Created", `saved card ${TEST_CARDS[card].mask}`);
   pays.set(p.payId, p);
+  payDb.put(p.payId,p);
   authorize(p, card);
   return c.json(view(p));
 });
@@ -164,6 +171,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};
 app.get("/checkout/:payId", (c) => {
   const p = pays.get(c.req.param("payId"));
   if (!p) return c.text("payment not found", 404);
+  if(p.status==="Created"&&p.expiresAt<=Date.now())setStatus(p,"Expired","checkout expired during service restart");
   const cards = (Object.keys(TEST_CARDS) as CardNo[])
     .map((k) => `<button name="card" value="${k}"><b>${TEST_CARDS[k].mask}</b><span>${TEST_CARDS[k].label_ka} · ${TEST_CARDS[k].label_en}</span></button>`).join("");
   return c.html(`<!doctype html><html lang="ka"><head><meta charset="utf-8"><title>TBC Checkout (MOCK)</title><style>
