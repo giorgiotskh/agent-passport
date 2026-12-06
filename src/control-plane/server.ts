@@ -62,6 +62,12 @@ for (const m of mandates.all()) {
     agent_id: m.agent_id, public_key: m.agent_public_key, kid: m.agent_kid, registered_at: m.created_at,
   });
 }
+// The local dashboard must be usable immediately after `npm run dev` on a fresh clone.
+if (process.env.DEMO_ENDPOINTS !== "0" && agents.size === 0) {
+  const key = loadOrCreateKey("agent", "agent");
+  const agent_id = `agent:gudauri-shopper:${key.kid}`;
+  agents.set(agent_id, { agent_id, public_key: key.publicKey, kid: key.kid, registered_at: new Date().toISOString() });
+}
 
 // ---------------- Merchant helpers ----------------
 async function merchantCall(path: string, body?: unknown, headers: Record<string, string> = {}) {
