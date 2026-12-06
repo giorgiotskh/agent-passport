@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {openJsonStore} from "../src/shared/json-store.ts";
 import {tbcConfigFromEnv} from "../src/payments/tbc-client.ts";
 import {isAllowedSolanaRpc} from "../src/payments/tbc-client.ts";
-import {recoverInterruptedAuthorization} from "../src/payments/tbc-mock-server.ts";
+import {recoverInterruptedAuthorization} from "../src/payments/recovery.ts";
 
 test("merchant and mock-bank SQLite rows survive restart and schema migration",()=>{
   const dir=mkdtempSync(join(tmpdir(),"agent-passport-db-"));
@@ -35,6 +35,6 @@ test("mock TBC port controls its default client URL and Solana only allows expli
 
 test("a persisted authorization interrupted in Processing is made manual-review, never re-authorized",()=>{
   const payment:any={payId:"t1",status:"Processing",history:[{status:"Created"},{status:"Processing",note:"authorization in progress"}]};
-  assert.equal(recoverInterruptedAuthorization(payment),true);assert.equal(payment.status,"Failed");assert.equal(payment.resultCode,"manual_review");
-  assert.equal(recoverInterruptedAuthorization(payment),false);
+  assert.equal(recoverInterruptedAuthorization(payment,()=>{}),true);assert.equal(payment.status,"Failed");assert.equal(payment.resultCode,"manual_review");
+  assert.equal(recoverInterruptedAuthorization(payment,()=>{}),false);
 });

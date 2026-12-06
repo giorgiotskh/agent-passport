@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 import type { TbcStatus } from "./tbc-client.ts";
 import { RESULT_CODES } from "./tbc-client.ts";
 import { openJsonStore, serviceDbPath } from "../shared/json-store.ts";
+import { recoverInterruptedAuthorization } from "./recovery.ts";
 
 const PORT = Number(process.env.MOCK_TBC_PORT ?? 4002);
 const SELF = `http://localhost:${PORT}`;
@@ -37,14 +38,7 @@ type Pay = {
 };
 const payDb=openJsonStore(serviceDbPath("mock-tbc"),"mock_tbc_payments","pay_id");
 const pays = new Map(payDb.all<Pay>().map(p=>[p.payId,p]));
-export function recoverInterruptedAuthorization(p:Pay):boolean {
-  if(p.status!=="Processing"||p.history.at(-1)?.note!=="authorization in progress")return false;
-  // A process died after the mock recorded authorization intent. Do not authorize again;
-  // resolve this attempt as uncertain for merchant reconciliation.
-  p.resultCode="manual_review";setStatus(p,"Failed","interrupted authorization requires manual review");
-  return true;
-}
-for (const p of pays.values()) recoverInterruptedAuthorization(p);
+for (const p of pays.values()) recoverInterruptedAuthorization(p,()=>payDb.put(p.payId,p));
 const tokens = new Set<string>();
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const id = () => `tpay-${randomBytes(7).toString("hex")}`;
