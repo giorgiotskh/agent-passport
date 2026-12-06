@@ -54,6 +54,13 @@ function issuePassport(m: Mandate): string {
   return signJws(claims, issuerKey, "agent-passport+jwt");
 }
 const passportsByMandate = new Map<string, string>();
+// Mandates and issuer keys survive restarts; restore their derived runtime state too.
+for (const m of mandates.all()) {
+  passportsByMandate.set(m.mandate_id, issuePassport(m));
+  if (!agents.has(m.agent_id)) agents.set(m.agent_id, {
+    agent_id: m.agent_id, public_key: m.agent_public_key, kid: m.agent_kid, registered_at: m.created_at,
+  });
+}
 
 // ---------------- Merchant helpers ----------------
 async function merchantCall(path: string, body?: unknown, headers: Record<string, string> = {}) {
@@ -302,7 +309,8 @@ app.use("*", async (c, next) => {
 });
 const PUBLIC = join(process.cwd(), "public");
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
-app.get("/", (c) => c.html(readFileSync(join(PUBLIC, "index.html"), "utf8")));
+app.get("/", (c) => c.html(readFileSync(join(PUBLIC, "index.html"), "utf8")
+  .replace('href="http://localhost:4001/shop"', `href="${MERCHANT_URL.replace(/[&"<>]/g, (ch) => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" })[ch]!)}\/shop"`)));
 app.get("/assets/*", (c) => {
   const f = normalize(join(PUBLIC, c.req.path));
   if (!f.startsWith(PUBLIC) || !existsSync(f)) return c.text("not found", 404);
