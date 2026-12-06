@@ -44,19 +44,25 @@ export async function registerAgent() {
   return agentId;
 }
 
-async function chat(messages: Msg[], tools: any[]) {
+export function retryDelaySeconds(text: string, attempt: number, retryAfter: string | null = null) {
+  const hint = /retry in ([\d.]+)s/i.exec(text)?.[1];
+  const seconds = retryAfter === null ? Number(hint) : Number(retryAfter);
+  return Math.min(Number.isFinite(seconds) ? Math.max(0, seconds) + 1 : 2 ** attempt * 2, 60);
+}
+
+export async function chat(messages: Msg[], tools: any[], timeoutMs = 30_000) {
   // Free LLM tiers rate-limit (429) and shed load (503): retry a few times, honouring "retry in Ns".
   for (let attempt = 0; ; attempt++) {
     const r = await fetch(`${LLM.baseUrl}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${LLM.apiKey}` },
       body: JSON.stringify({ model: LLM.model, messages, tools, tool_choice: "auto", temperature: 0.2 }),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (r.ok) return ((await r.json()) as any).choices[0].message as Msg;
     const text = await r.text();
     if ([429, 500, 502, 503, 504].includes(r.status) && attempt < 5) {
-      const hinted = Number(/retry in ([d.]+)s/i.exec(text)?.[1]);
-      const wait = Math.min(Number.isFinite(hinted) ? hinted + 1 : 2 ** attempt * 2, 60);
+      const wait = retryDelaySeconds(text, attempt, r.headers.get("retry-after"));
       console.log(`   (LLM busy: HTTP ${r.status}, retrying in ${Math.round(wait)}s)`);
       await new Promise((res) => setTimeout(res, wait * 1000));
       continue;
