@@ -11,6 +11,7 @@
     "dev": "concurrently -k -n control,merchant,tbc -c blue,green,yellow \"npm:control\" \"npm:merchant\" \"npm:mocktbc\"",
     "demo": "tsx scripts/demo.ts",
     "test": "tsx --test tests/*.test.ts",
+    "test:restart": "tsx scripts/service-restart-test.ts",
     "solana:setup": "tsx scripts/solana-setup.ts",
     "attacks": "tsx scripts/attacks.ts",
     "smoke": "tsx scripts/smoke.ts",

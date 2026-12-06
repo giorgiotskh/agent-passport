@@ -235,6 +235,7 @@ git clone https://github.com/giorgiotskh/agent-passport && cd agent-passport
 npm install
 cp .env.example .env              # pick the LLM; TBC_MODE=mock is the default
 npm test                          # 40 unit tests
+npm run test:restart              # service-level kill/restart/payment/refund test; needs npm run dev
 
 npm run dev                       # control plane + dashboard :4000, merchant :4001, TBC mock :4002
 # open http://localhost:4000      dashboard   Â·   http://localhost:4001/shop   the mock shop (storefront for humans, live bot wall)
