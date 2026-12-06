@@ -245,14 +245,16 @@
   });
 
   // ---------- timeline ----------
+  const I = (d) => `<svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = { msg: I('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'), bot: I('<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/>'), shield: I('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'), ban: I('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'), alert: I('<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'), ok: I('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'), card: I('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'), x: I('<path d="M18 6 6 18M6 6l12 12"/>') };
   const ICON = (type) => {
-    if (/^agent_answer/.test(type)) return ["💬", "violet"];
-    if (/^agent_step/.test(type)) return ["🤖", "blue"];
-    if (/firewall/.test(type)) return ["🧱", "red"];
-    if (/bot_wall|deny|denied|revoked|failed|overruled|replay/.test(type)) return ["⛔", "red"];
-    if (/ask_human|approval|refund_requested|payment_method/.test(type)) return ["✋", "amber"];
-    if (/paid|approve|approved|completed|released|issued/.test(type)) return ["✅", "green"];
-    if (/payment|order|quote|cart/.test(type)) return ["💳", "blue"];
+    if (/^agent_answer/.test(type)) return [ICONS.msg, "violet"];
+    if (/^agent_step/.test(type)) return [ICONS.bot, "blue"];
+    if (/firewall/.test(type)) return [ICONS.shield, "red"];
+    if (/bot_wall|deny|denied|revoked|failed|overruled|replay/.test(type)) return [ICONS.ban, "red"];
+    if (/ask_human|approval|refund_requested|payment_method/.test(type)) return [ICONS.alert, "amber"];
+    if (/paid|approve|approved|completed|released|issued/.test(type)) return [ICONS.ok, "green"];
+    if (/payment|order|quote|cart/.test(type)) return [ICONS.card, "blue"];
     return ["•", ""];
   };
   function renderTimeline() {
@@ -316,7 +318,7 @@
       <div class="big-stat"><b style="color:${res.length - stopped ? "var(--red)" : "var(--muted)"}">${res.length - stopped}</b>${esc(t("not_blocked"))}</div>
       <div class="big-stat"><b>${run.status === "running" ? "⏳" : "✓"}</b>${esc(run.status === "running" ? t("running") : t("finished"))}</div>` : "";
     $("#attackGrid").innerHTML = res.map((r) => `<div class="attack ${r.escalated ? "esc" : r.blocked ? "ok" : "fail"}">
-      <span class="verdict" style="color:${r.escalated ? "var(--amber)" : r.blocked ? "var(--green)" : "var(--red)"}">${r.escalated ? "✋ " + esc(t("escalated")) : r.blocked ? "🛡 " + esc(t("blocked")) : "✕ " + esc(t("not_blocked"))}</span>
+      <span class="verdict" style="color:${r.escalated ? "var(--amber)" : r.blocked ? "var(--green)" : "var(--red)"}">${r.escalated ? ICONS.alert + " " + esc(t("escalated")) : r.blocked ? ICONS.shield + " " + esc(t("blocked")) : ICONS.x + " " + esc(t("not_blocked"))}</span>
       <div class="n">#${esc(r.n)}</div>
       <div class="name">${esc(lang === "ka" && r.attack_ka ? r.attack_ka : r.attack)}</div>
       <span class="layer">${esc(r.layer)}</span>

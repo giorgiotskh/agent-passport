@@ -64,7 +64,7 @@
         <div class="price"><b>${p.price.toFixed(p.price % 1 ? 2 : 0)} ₾</b><span class="stock ${p.stock < 8 ? "low" : ""}">${esc(p.stock < 8 ? t("low") : t("stock"))} · ${p.stock}</span></div></div></article>`;
     }).join("");
     const vs = data.visitors;
-    $("#visitors").innerHTML = `<h3>${esc(t("visitors"))}<i>● live</i></h3>` + (vs.length ? vs.slice(0, 5).map((v) => `<div class="v ${v.verified ? "ok" : "no"}"><span class="ico">${v.verified ? "✔" : "⛔"}</span>
+    $("#visitors").innerHTML = `<h3>${esc(t("visitors"))}<i>● live</i></h3>` + (vs.length ? vs.slice(0, 5).map((v) => `<div class="v ${v.verified ? "ok" : "no"}"><span class="ico">${v.verified ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>'}</span>
       <div>${v.verified ? `<b>${esc(t("verified"))}</b><small>${esc(v.agent)} · ${esc(v.principal)} · ${esc(v.jti)}</small>` : `<b>${esc(t("blocked"))}</b><small>${esc(v.reason)}</small>`}</div><time>${new Date(v.ts).toLocaleTimeString("en-GB")}</time></div>`).join("") : `<div class="empty">${esc(t("none"))}</div>`);
     const ver = vs.find((v) => v.verified && Date.now() - Date.parse(v.ts) < 20 * 60_000);
     const b = $("#verifiedBadge");
