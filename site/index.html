@@ -31,14 +31,14 @@
         <p class="eyebrow"><span class="ka">TBC × UG AI ჰაკათონი · Agentic Payments</span><span class="en">TBC × UG AI Hackathon · Agentic Payments</span></p>
         <h1>
           <span class="ka">AI აგენტს ფული ანდეთ —<br />საზღვრებით, რომლებსაც ის ვერ გადალახავს.</span>
-          <span class="en">Let an AI agent spend your money,<br />within limits it cannot break.</span>
+          <span class="en">Give your agent spending power.<br />Not unchecked access.</span>
         </h1>
         <p class="lead">
-          <span class="ka">Agent Passport არის ნდობის ფენა AI შოპინგ აგენტებისთვის: ბანკის ხელმოწერილი „პასპორტი“, მანდატი, რომელსაც კოდი იცავს და არა მოდელი, ადამიანის დადასტურება საჭირო მომენტში და გადახდა TBC-ით ან Solana-თი.</span>
-          <span class="en">Agent Passport is a trust layer for AI shopping agents: a bank-signed “passport”, a mandate enforced by code rather than by the model, human approval when it matters, and payment via TBC or Solana.</span>
+          <span class="ka">Agent Passport არის ნდობის ფენა AI შოპინგ აგენტებისთვის: გამცემის ხელმოწერილი „პასპორტი“, მანდატი, რომელსაც კოდი იცავს და არა მოდელი, ადამიანის დადასტურება საჭირო მომენტში და გადახდა TBC-ით ან Solana-თი.</span>
+          <span class="en">Agent Passport is a trust layer for AI shopping agents: an issuer-signed “passport”, a mandate enforced by code rather than by the model, human approval when it matters, and payment via TBC or Solana.</span>
         </p>
         <div class="cta">
-          <a class="btn primary big" href="demo/index.html"><span class="ka">▶ სცადეთ დემო</span><span class="en">▶ Try the demo</span></a>
+          <a class="btn primary big" href="demo/index.html"><span class="ka">სცადეთ დემო ↗</span><span class="en">Try the demo ↗</span></a>
           <a class="btn" href="https://github.com/giorgiotskh/agent-passport"><span class="ka">კოდი GitHub-ზე</span><span class="en">Code on GitHub</span></a>
           <a class="btn" href="#demo"><span class="ka">ვიდეო და სკრინშოტები</span><span class="en">Video & screenshots</span></a>
         </div>
@@ -49,6 +49,22 @@
         </ul>
       </div>
       <img class="hero-shot" src="img/dashboard-en.png" alt="Agent Passport dashboard" />
+      <div class="trust-visual" aria-label="Agent, passport, merchant and independent control plane">
+        <div class="visual-header"><span class="en">THE TRUST LAYER</span><span class="ka">ნდობის ფენა</span><span>EdDSA / RFC 9421</span></div>
+        <div class="visual-path">
+          <div class="visual-node"><div class="node-icon">&gt;_</div><span class="en">AI agent</span><span class="ka">AI აგენტი</span></div><span class="visual-arrow">→</span>
+          <div class="visual-node"><div class="node-icon passport-icon">[P]</div><span class="en">Signed passport</span><span class="ka">ხელმოწერილი პასპორტი</span></div><span class="visual-arrow">→</span>
+          <div class="visual-node"><div class="node-icon">⌂</div><span class="en">Mock merchant</span><span class="ka">დემო მაღაზია</span></div>
+        </div>
+        <div class="visual-passport">
+          <div class="passport-label"><span>AGENT PASSPORT</span><span>↗ EdDSA</span></div>
+          <p class="passport-owner"><span class="en">Permission. Not a blank cheque.</span><span class="ka">უფლება — განსაზღვრული საზღვრებით.</span></p>
+          <div class="passport-fields"><div><small class="en">SPENDING LIMIT</small><small class="ka">თანხის ლიმიტი</small><b>150 ₾</b></div><div><small class="en">AUTO-APPROVE UP TO</small><small class="ka">ავტომატური თანხმობა</small><b>100 ₾</b></div><div><small class="en">PERMITTED CATEGORY</small><small class="ka">ნებადართული კატეგორია</small><b class="en">Ski gear</b><b class="ka">სათხილამურო ნივთები</b></div><div><small class="en">VALID FOR</small><small class="ka">მოქმედების ვადა</small><b class="en">48 hours</b><b class="ka">48 საათი</b></div></div>
+          <div class="visual-signature"><span>✓</span><span class="en">Key-bound identity · Independently verified</span><span class="ka">გასაღებთან მიბმული ვინაობა · დამოუკიდებელი შემოწმება</span></div>
+        </div>
+        <div class="visual-control"><div class="node-icon">◇</div><div><span class="en">Independent control plane</span><span class="ka">დამოუკიდებელი საკონტროლო ფენა</span><small class="en">Limits → Human approval → Payment → Audit</small><small class="ka">ლიმიტები → თანხმობა → გადახდა → აუდიტი</small></div><span>↗ GATE</span></div>
+        <p class="visual-caption"><span class="en">Illustrative mandate · Mock TBC · Solana devnet</span><span class="ka">მანდატის მაგალითი · სატესტო TBC · Solana devnet</span></p>
+      </div>
     </section>
 
     <!-- PROBLEM -->
