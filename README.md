@@ -234,8 +234,8 @@ Requirements: **Node.js â‰¥ 22.5**, and for the agent an LLM with tool calli
 git clone https://github.com/giorgiotskh/agent-passport && cd agent-passport
 npm install
 cp .env.example .env              # pick the LLM; TBC_MODE=mock is the default
-npm test                          # 40 unit tests
-npm run test:restart              # service-level kill/restart/payment/refund test; needs npm run dev
+npm test                          # 49 unit tests
+npm run test:restart              # service-level kill/restart/payment/refund test; needs a control plane and free merchant/TBC ports
 
 npm run dev                       # control plane + dashboard :4000, merchant :4001, TBC mock :4002
 # open http://localhost:4000      dashboard   Â·   http://localhost:4001/shop   the mock shop (storefront for humans, live bot wall)
@@ -245,6 +245,8 @@ npm run demo                      # same, with the real LLM agent in scene 2 (us
 npm run race                      # two simultaneous payments vs one budget: only one may pass (needs `npm run dev`)
 npm run attacks                   # red-team suite (11 attacks); needs `npm run dev` running; also in the dashboard's Attack lab
 ```
+
+For `npm run test:restart`, start only the control plane in one terminal (`npm run control`) and run the test in another; the test starts and kills its own merchant and mock TBC processes. Do not run `npm run dev` at the same time, because it occupies those ports.
 
 Recording / presenting: `npm run record` moves the old database aside (keys are kept), starts the stack, registers the demo agent and prints the URL `http://localhost:4000/?record=1&lang=en` (record mode hides dev noise and fits 1920Ã—1080; `?record=0` turns it off). `npm run reset` only resets the database (stop `npm run dev` first). Click path: [DEMO.md](DEMO.md).
 

@@ -10,7 +10,9 @@ import {CONTROL_URL,MERCHANT_URL} from "../src/shared/types.ts";
 
 const dir=mkdtempSync(join(tmpdir(),"agent-passport-service-restart-"));
 const merchantDb=join(dir,"merchant.db"),bankDb=join(dir,"bank.db");
-const env:NodeJS.ProcessEnv={...process.env,MERCHANT_DB:merchantDb,MOCK_TBC_DB:bankDb,MERCHANT_PORT:"6001",MOCK_TBC_PORT:"6002",MERCHANT_URL,CONTROL_URL,TBC_MODE:"mock",TBC_BASE_URL:"http://localhost:6002"};
+const merchantPort=new URL(MERCHANT_URL).port||"4001";
+const tbcPort=process.env.MOCK_TBC_PORT||"4002";
+const env:NodeJS.ProcessEnv={...process.env,MERCHANT_DB:merchantDb,MOCK_TBC_DB:bankDb,MERCHANT_PORT:merchantPort,MOCK_TBC_PORT:tbcPort,MERCHANT_URL,CONTROL_URL,TBC_MODE:"mock",TBC_BASE_URL:`http://localhost:${tbcPort}`};
 const preload=process.env.QA_NODE_PRELOAD;if(preload)env.NODE_OPTIONS=`--require="${preload}"`;
 let merchant:ChildProcess|undefined,bank:ChildProcess|undefined,smoke:ChildProcess|undefined;
 const output:string[]=[];
