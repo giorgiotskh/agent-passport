@@ -26,6 +26,6 @@ if (process.argv.includes("--start")) {
   const up = async () => { try { await fetch(CONTROL + "/api/audit/verify"); await fetch(MERCHANT + "/.well-known/jwks.json"); return true; } catch { return false; } };
   for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 500));
   spawnSync("npx tsx src/agent/cli.ts --register", { shell: true, stdio: "inherit" });
-  console.log("\n● Ready. Open  ${CONTROL}/?record=1&lang=en   (add &lang=ka for Georgian)   shop: ${MERCHANT}/shop\n");
+  console.log(`\n● Ready. Open  ${CONTROL}/?record=1&lang=en   (add &lang=ka for Georgian)   shop: ${MERCHANT}/shop\n`);
   dev.on("exit", (c) => process.exit(c ?? 0));
 }
