@@ -6,6 +6,7 @@ import {join} from "node:path";
 import {openJsonStore} from "../src/shared/json-store.ts";
 import {tbcConfigFromEnv} from "../src/payments/tbc-client.ts";
 import {isAllowedSolanaRpc} from "../src/payments/tbc-client.ts";
+import {recoverInterruptedAuthorization} from "../src/payments/tbc-mock-server.ts";
 
 test("merchant and mock-bank SQLite rows survive restart and schema migration",()=>{
   const dir=mkdtempSync(join(tmpdir(),"agent-passport-db-"));
@@ -30,4 +31,10 @@ test("mock TBC port controls its default client URL and Solana only allows expli
   try{delete process.env.TBC_BASE_URL;process.env.MOCK_TBC_PORT="6002";process.env.TBC_MODE="mock";assert.equal(tbcConfigFromEnv().baseUrl,"http://localhost:6002");
     assert.equal(isAllowedSolanaRpc("https://api.devnet.solana.com"),true);assert.equal(isAllowedSolanaRpc("https://evil.example/devnet"),false);assert.equal(isAllowedSolanaRpc("https://api.mainnet-beta.solana.com"),false);
   }finally{if(oldPort===undefined)delete process.env.MOCK_TBC_PORT;else process.env.MOCK_TBC_PORT=oldPort;if(oldBase===undefined)delete process.env.TBC_BASE_URL;else process.env.TBC_BASE_URL=oldBase;if(oldMode===undefined)delete process.env.TBC_MODE;else process.env.TBC_MODE=oldMode;}
+});
+
+test("a persisted authorization interrupted in Processing is made manual-review, never re-authorized",()=>{
+  const payment:any={payId:"t1",status:"Processing",history:[{status:"Created"},{status:"Processing",note:"authorization in progress"}]};
+  assert.equal(recoverInterruptedAuthorization(payment),true);assert.equal(payment.status,"Failed");assert.equal(payment.resultCode,"manual_review");
+  assert.equal(recoverInterruptedAuthorization(payment),false);
 });
