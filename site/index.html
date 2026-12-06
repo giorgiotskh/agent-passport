@@ -38,8 +38,9 @@
           <span class="en">Agent Passport is a trust layer for AI shopping agents: a bank-signed “passport”, a mandate enforced by code rather than by the model, human approval when it matters, and payment via TBC or Solana.</span>
         </p>
         <div class="cta">
-          <a class="btn primary" href="https://github.com/giorgiotskh/agent-passport"><span class="ka">კოდი GitHub-ზე</span><span class="en">Code on GitHub</span></a>
-          <a class="btn" href="#demo"><span class="ka">ნახეთ დემო</span><span class="en">See the demo</span></a>
+          <a class="btn primary big" href="demo/index.html"><span class="ka">▶ სცადეთ დემო</span><span class="en">▶ Try the demo</span></a>
+          <a class="btn" href="https://github.com/giorgiotskh/agent-passport"><span class="ka">კოდი GitHub-ზე</span><span class="en">Code on GitHub</span></a>
+          <a class="btn" href="#demo"><span class="ka">ვიდეო და სკრინშოტები</span><span class="en">Video & screenshots</span></a>
         </div>
         <ul class="stats">
           <li><b>11/11</b><span class="ka">შეტევა შეჩერებულია (9 დაბლოკილია, 2 გადაეცა ადამიანს)</span><span class="en">attacks stopped (9 blocked, 2 escalated to a human)</span></li>
@@ -132,13 +133,22 @@ app.post("/agent/checkout", (c) =&gt; {
     <!-- DEMO -->
     <section id="demo">
       <h2><span class="ka">დემო</span><span class="en">Demo</span></h2>
+      <div class="tryit">
+        <div class="tryit-bar"><b><span class="ka">ინტერაქტიული დემო (ბრაუზერში სიმულაცია)</span><span class="en">Interactive demo (in-browser simulation)</span></b>
+          <span class="tryit-note"><span class="ka">სცენარი და მაღაზია სკრიპტირებულია. ნამდვილი სისტემა ქვემოთ სკრინშოტებზეა და რეპოში.</span><span class="en">The agent and shop are scripted here. The real system is in the screenshots below and in the repo.</span></span>
+          <a class="btn small" href="demo/index.html" target="_blank" rel="noopener"><span class="ka">სრულ ეკრანზე ↗</span><span class="en">Open full screen ↗</span></a></div>
+        <iframe src="demo/index.html" title="Agent Passport interactive demo" loading="lazy"></iframe>
+      </div>
       <div class="video"><!-- TODO: paste the YouTube/Loom embed of the 2-minute video here -->
         <p><span class="ka">ვიდეო მალე დაემატება.</span><span class="en">Video coming soon.</span></p>
       </div>
-      <div class="shots">
-        <figure><img src="img/dashboard.png" alt="" loading="lazy" /><figcaption><span class="ka">მართვის პანელი: დადასტურების ბარათი ალტერნატივებით</span><span class="en">Control panel: approval card with alternatives</span></figcaption></figure>
-        <figure><img src="img/attack-lab.png" alt="" loading="lazy" /><figcaption><span class="ka">შეტევების ლაბორატორია: 11/11 დაბლოკილია</span><span class="en">Attack lab: 11/11 blocked</span></figcaption></figure>
+            <div class="shots">
+        <figure><img src="img/dashboard-en.png" alt="" loading="lazy" /><figcaption><span class="ka">დადასტურების ბარათი ალტერნატივებით (რეალური გაშვება)</span><span class="en">Approval card with alternatives (real run)</span></figcaption></figure>
+        <figure><img src="img/attack-lab.png" alt="" loading="lazy" /><figcaption><span class="ka">შეტევების ლაბორატორია: 11/11 შეჩერებულია</span><span class="en">Attack lab: 11/11 stopped</span></figcaption></figure>
         <figure><img src="img/audit.png" alt="" loading="lazy" /><figcaption><span class="ka">ჰეშ-ჯაჭვით დაცული აუდიტის ჟურნალი</span><span class="en">Hash-chained audit log</span></figcaption></figure>
+        <figure><img src="img/shop.png" alt="" loading="lazy" /><figcaption><span class="ka">დემო მაღაზია (mock): ბოტ-კედლის ჟურნალი</span><span class="en">Mock shop: live bot-wall log</span></figcaption></figure>
+        <figure><img src="img/bot-wall.png" alt="" loading="lazy" /><figcaption><span class="ka">დაუდასტურებელი ბოტი: მაღაზიის რეალური 401</span><span class="en">Unverified bot: the shop's real 401</span></figcaption></figure>
+        <figure><img src="img/dashboard-paid.png" alt="" loading="lazy" /><figcaption><span class="ka">გადახდილია (TBC სანდბოქსი, mock)</span><span class="en">Paid (TBC sandbox flow, mock)</span></figcaption></figure>
       </div>
 <pre class="code"><code>git clone https://github.com/giorgiotskh/agent-passport && cd agent-passport
 npm install && npm run dev        # Node ≥ 22.5 → http://localhost:4000

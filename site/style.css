@@ -51,3 +51,23 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 @media (max-width: 900px) { .hero, .cards.three, .cards.two, .shots { grid-template-columns: 1fr; } .nav nav { display: none; } }
 html[data-lang="ka"] h1 { font-size: clamp(26px, 3.3vw, 40px); }
 .stats li { max-width: 170px; }
+
+/* ---- polish ---- */
+.hero { position: relative; }
+.hero::before { content: ""; position: absolute; inset: -60px -10vw auto -10vw; height: 420px; background: radial-gradient(600px 260px at 25% 40%, rgba(45,212,191,.16), transparent 70%), radial-gradient(520px 240px at 80% 30%, rgba(59,130,246,.18), transparent 70%); pointer-events: none; z-index: -1; }
+h1 { letter-spacing: -1px; background: linear-gradient(90deg, #fff, #bfe9ff 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn { transition: transform .15s, box-shadow .2s, border-color .2s; }
+.btn:hover { transform: translateY(-2px); border-color: var(--teal); }
+.btn.primary { box-shadow: 0 8px 26px rgba(45,212,191,.28); } .btn.primary:hover { box-shadow: 0 12px 34px rgba(45,212,191,.45); }
+.btn.big { padding: 14px 24px; font-size: 17px; }
+.btn.small { padding: 6px 12px; font-size: 13px; }
+.cards article, .steps li { transition: transform .2s, border-color .2s, box-shadow .2s; }
+.cards article:hover, .steps li:hover { transform: translateY(-3px); border-color: #27395c; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+.hero-shot { transition: transform .4s; } .hero-shot:hover { transform: perspective(1200px) rotateY(-2deg) translateY(-4px); }
+.tryit { border: 1px solid #1f4a7a; border-radius: 18px; overflow: hidden; background: var(--card); margin-bottom: 22px; box-shadow: 0 0 0 1px rgba(45,212,191,.15), 0 30px 70px rgba(0,0,0,.45); }
+.tryit-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #11203a, var(--card)); }
+.tryit-note { color: var(--muted); font-size: 13px; flex: 1; min-width: 220px; }
+.tryit iframe { width: 100%; height: 780px; border: 0; display: block; background: #070c18; }
+.shots { grid-template-columns: repeat(3, 1fr); } figure img { transition: transform .25s, box-shadow .25s; } figure img:hover { transform: scale(1.02); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+@media (max-width: 900px) { .tryit iframe { height: 640px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

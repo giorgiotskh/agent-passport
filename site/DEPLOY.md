@@ -1,6 +1,6 @@
 # Deploying the public site (Cloudflare Pages, free tier)
 
-The site is plain static files in this folder (`index.html`, `style.css`, `site.js`, `img/`, `_headers`). There is no build step.
+The site is plain static files in this folder (`index.html`, `style.css`, `site.js`, `img/`, `demo/index.html` (the offline in-browser simulation, also embedded on the landing page), `_headers`). There is no build step.
 
 ## Preview locally
 
@@ -29,5 +29,6 @@ In the Cloudflare dashboard: *Workers & Pages → Create → Pages → Connect t
 ## Before deploying
 
 - Paste the 2-minute video embed into the `<div class="video">` in `index.html` (YouTube via `https://www.youtube-nocookie.com/embed/<id>` or Loom). Both hosts are already allowed in `_headers` (CSP `frame-src`).
+- `demo/index.html` is a copy of the repo-root `demo/index.html`; re-copy it if that file changes. `_headers` allows inline script/style only under `/demo/*`.
 - If you change the screenshots in `docs/screenshots/`, copy them to `site/img/` again.
 - Then add the site URL to the README header.
