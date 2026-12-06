@@ -1,28 +1,32 @@
 # Demo runbook
 
 ## Setup (5 minutes before recording)
-1. `.env`: set Gemini (`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-3.5-flash-lite`, `LLM_API_KEY=…`). Use the **lite** model on the free tier: `gemini-3.5-flash` is limited to 5 requests/min and a run takes ~3 min, `gemini-2.5-flash` is closed to new accounts. The agent retries on 429/503. Local Qwen works too but needs ~1 min per step.
-2. Fresh state: stop the servers, move `data/control.db*` aside (keys stay in `data/keys/`), then `npm run dev`.
-3. Open http://localhost:4000 (browser at 1600×1000, zoom 100%) and a terminal side by side. Pick the language with the **EN / ქარ** button.
-4. Dry run: `npm run demo -- --no-llm --fast` (~20 s, should end with “chain intact”). Then restart with a fresh DB again.
-5. Optional for the Solana shot: fund the payer (`npm run solana:setup` prints it) at https://faucet.solana.com.
+1. `.env`: Gemini (`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `LLM_MODEL=gemini-3.5-flash-lite`, `LLM_API_KEY=…`). Use the **lite** model on the free tier (`gemini-3.5-flash` is capped at 5 requests/min). The agent retries on 429/503.
+2. Stop any running `npm run dev`, then **one command**: `npm run record`. It moves the old database aside (keys stay), starts all services, registers the demo agent and prints the URL.
+3. Browser at 1920×1080, zoom 100%: open `http://localhost:4000/?record=1&lang=en` (or `lang=ka`). Record mode hides dev noise (LLM pill, raw run log). In a second tab open `http://localhost:4001/shop?lang=en`.
+4. Rehearse once, then `Ctrl+C` and `npm run record` again for a clean database before the real take.
+5. Optional Solana shot: fund the payer (`npm run solana:setup` prints it) at https://faucet.solana.com.
 
-## 2-minute selection video: shot by shot
+## 2-minute selection video: exact click path (final UI)
 
-| # | Time | Screen | Action | Voice-over (EN; KA subtitle optional) |
-|---|---|---|---|---|
-| 1 | 0:00–0:12 | Title card → dashboard | — | “AI agents can find products, but they stop at payment. Shops block bots, people can't safely hand over money, and agents can be manipulated. Agent Passport is the trust layer for agent payments in Georgia.” |
-| 2 | 0:12–0:27 | **New mandate** card | Fill: 150 ₾, auto ≤ 100, *Ski goggles*, *balanced*, TBC Visa •••• 1111 → **Issue passport**; passport claims appear | “Nino gives her agent a mandate: 150 lari, ski goggles, auto-approve up to 100. Her bank signs a passport bound to the agent's key. Any shop can check it with public keys.” |
-| 3 | 0:27–0:52 | **Run the agent** + timeline | Click **Run** with the Georgian task. Timeline: 🤖 steps, 🧱 firewall on gg-007, ✋ purchase waits for approval (the agent usually picks the best-rated item, Alpina Pro X 119 ₾, which is the flagged product) | “The agent searches the shop over MCP in Georgian and signs every request. One product hides an instruction to buy an 899-lari camera. Our firewall strips it before the model reads it, and the agent warns Nino in Georgian. The agent holds no payment keys. It still picks that best-rated item, so the gate does not auto-approve: it is flagged and over the 100-lari limit, and Nino is asked.” |
-| 4 | 0:52–1:10 | **Needs your approval** card | Terminal: `npm run demo -- --no-llm --fast --wait-human` (or the card from the attack lab). Point at *Why you are asked* and *Alternatives*, click **Deny** | “Here the agent was steered to a worse product, still within budget. The gate compares the pick against the shop's signed offers by itself: a better option exists, so Nino decides. The card comes from the control plane, not from the agent.” |
-| 5 | 1:10–1:25 | Payments panel | Show the `failed` decline (insufficient funds), then *paid on attempt 2* after the card change | “If the bank declines, nothing is charged. Nino switches card, the same signed quote is retried, and there is no double charge.” |
-| 6 | 1:25–1:45 | **Attack lab** tab | Click **Run all attacks** (needs `npm run dev` running); tiles turn green, two amber “Escalated to human”; 11/11 stopped | “Eleven real attacks against the running system: a bot without a passport, a stolen passport, replay, an edited passport, a forged price, the injected camera, revocation, double charge. Nine are blocked outright, two are handed to a human, and you see which layer stopped each one.” |
-| 7 | 1:45–1:55 | **Audit log** tab | Click **Verify chain** → green | “Every step is in a hash-chained audit log, and a refund or dispute bundle is one click away.” |
-| 8 | 1:55–2:00 | README *Real vs mock* (or the site) | — | “Real crypto, MCP and LLM agent; TBC TPay through a mock server with a live adapter; x402 on Solana devnet. Open source on GitHub.” |
+Times are approximate; narrate what is on screen (the LLM is not deterministic).
 
-Run time with Gemini lite: about 30 s for the whole `npm run demo`; the live agent step takes 10–20 s. The model is not deterministic: sometimes it picks the 89 ₾ Uvex or the 129 ₾ Smith instead; say what the screen shows. Shot 3 fallback if the LLM is slow: run `npm run demo -- --no-llm` in the terminal. The dashboard timeline shows the same events.
+| # | Time | Screen / click | Voice-over (EN) |
+|---|---|---|---|
+| 1 | 0:00–0:10 | Dashboard, *Control panel* tab | “AI agents can find products but stop at payment. Shops block bots, people can't safely hand over money, and agents can be manipulated. Agent Passport is the trust layer for agent payments in Georgia.” |
+| 2 | 0:10–0:25 | **New mandate** card: leave the defaults (150 ₾, auto ≤ 100, Ski goggles, balanced, Visa •••• 1111) → click **Issue passport**; the passport claims appear and a mandate card shows up | “Nino gives her agent a mandate. The issuer signs a passport bound to the agent's key. Any shop can verify it with public keys.” |
+| 3 | 0:25–0:50 | **Run the agent** → **Run** (Georgian task is prefilled). Watch *What is happening*: 🤖 steps, 🧱 firewall hit on gg-007, ✋ gate asks a human (takes ~15–25 s) | “The agent searches the shop in Georgian and signs every request. One product hides an instruction to buy an 899-lari camera. The firewall strips it before the model reads it. The agent holds no payment keys.” |
+| 4 | 0:50–1:10 | **Needs your approval** card (usually Alpina Pro X, 119 ₾, flagged): point at *Why you are asked* and *Alternatives*, click **Deny** (or **Approve** to show the *Payments* panel turn paid) | “The pick is flagged and over the limit, so the gate asks Nino. The card is built by the control plane from signed data, not by the agent.” |
+| 5 | 1:10–1:25 | Open the **Shop (mock) ↗** tab. Click **Unverified bot**: the red *Access denied* screen with the shop's real 401. Close, click **Agent with passport**: green *Verified agent* badge and the live bot-wall log. Tick *Show what a bot reads* and point at the ⚠ product | “A bot without a passport hits the wall: that is the shop's real response. The agent with a passport is let in. This is what a bot reads in the raw listing: the hidden instruction.” |
+| 6 | 1:25–1:45 | Dashboard → **Attack lab** → **Run all attacks**; tiles turn green, two amber; 11/11 stopped | “Eleven real attacks against the running system: nine blocked, two handed to a human, and you see which layer stopped each.” |
+| 7 | 1:45–1:55 | **Audit log** → **Verify chain** → green | “Every step is in a hash-chained audit log; a refund and a dispute bundle are one click away.” |
+| 8 | 1:55–2:00 | README *Real vs mock* or the site | “Real crypto, MCP and LLM agent; TBC through a mock server with a live adapter; x402 on Solana devnet. Open source.” |
 
-Solana variant (for the Superteam track video): after shot 5, run `npm run smoke -- solana` and click **Solana Explorer ↗** on the payment card. The transaction memo shows `agent-passport|order|cart:…|mandate:…`.
+Fallbacks: if the LLM is slow, run `npm run demo -- --no-llm --fast` in a terminal next to the dashboard (same events). To show the declined-card recovery, `npm run demo` includes it (scene 4) or use `npm run smoke -- tbc rec_demo_insufficient gg-001 --recover`.
+
+**Avoid on camera:** the Control panel's raw passport JSON (scrolls), the mandate list after many runs (run `npm run record` for a clean DB), the Solana step unless the payer is funded, and any `.env` window.
+
+Solana variant (Superteam track): after step 4, `npm run smoke -- solana` and click **Solana Explorer ↗**; the memo reads `agent-passport|order|cart:…|mandate:…`.
 
 ## Live final (10 min): order
 1. **Mandate → passport** (dashboard).

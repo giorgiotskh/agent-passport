@@ -44,7 +44,11 @@
 
 | Approval card (gate-built, with signed alternatives) | Attack lab: real attacks against the running system |
 |---|---|
-| ![Dashboard KA](docs/screenshots/dashboard.png) | ![Attack lab](docs/screenshots/attack-lab.png) |
+| ![Approval card](docs/screenshots/dashboard-en.png) | ![Attack lab](docs/screenshots/attack-lab.png) |
+| **Mock storefront** at `:4001/shop`: live bot-wall log, verified-agent badge, "what a bot reads" view | **Bot wall**: a real unsigned request and the shop's real 401 |
+| ![Storefront](docs/screenshots/shop.png) | ![Bot wall](docs/screenshots/bot-wall.png) |
+
+Georgian UI: [dashboard](docs/screenshots/dashboard.png) · [attack lab](docs/screenshots/attack-lab-ka.png) · [audit log](docs/screenshots/audit.png). Everything on screen comes from real runs; the shop, its products and the TBC flow are labelled mock in the UI.
 
 ## 3. Architecture
 
@@ -106,7 +110,7 @@
 | LLM | any OpenAI-compatible endpoint with tool calling: local **Ollama `qwen3-coder:30b`** (default) or **Gemini 2.5 Flash** free tier |
 | Payments | TBC E-Commerce **TPay** API client (+ local mock server); **Solana devnet** via `@solana/web3.js` + Memo program |
 | UI | plain HTML/CSS/JS, Georgian + English, no framework |
-| Tests | `node:test` via `tsx --test` (39 tests) + live red-team suite (11 attacks) |
+| Tests | `node:test` via `tsx --test` (40 tests) + live red-team suite (11 attacks) |
 
 ## 5. Standards used (and how honestly)
 
@@ -131,7 +135,7 @@
 | Solana devnet payment + memo + on-chain verification + refund transfer | **Real code, devnet test SOL only.** The payer must be funded once at faucet.solana.com (the public airdrop API returns 410). Unfunded → stops before sending, with a clear message. |
 | TBC payment | **Mock by default:** a local server imitating the documented TPay endpoints (pre-auth, callback, completion, cancel, saved cards, decline codes, hosted checkout page). **Live adapter** behind `TBC_MODE=live`, built from the public docs only; untested against the real API because merchant test credentials are needed. Ambiguities are listed as TODOs in [docs/tbc-tpay-notes.md](docs/tbc-tpay-notes.md). |
 | Saved TBC cards (`rec_demo_*`) | **Mock.** In production a `recId` comes from a first payment with `saveCard`; that flow is not wired yet. |
-| Merchant shop and catalog (“Gudauri Gear”) | **Mock** demo data, incl. one injected product (gg-007) and one dominated product (gg-004) |
+| Merchant shop and catalog (“Gudauri Gear”), storefront page `/shop` | **Mock** demo data (the page says so; product pictures are vector illustrations; the bot-wall screen and the verified-agent log are real verifier outcomes), incl. one injected product (gg-007) and one dominated product (gg-004) |
 | Ratings and offers | **Mock** data, but **signed** by the merchant and verified by the gate |
 | Real money, real cards, production keys, mainnet | **Not used** (mainnet RPC URLs are refused in code) |
 
@@ -194,15 +198,17 @@ Requirements: **Node.js ≥ 22.5**, and for the agent an LLM with tool calling (
 git clone https://github.com/giorgiotskh/agent-passport && cd agent-passport
 npm install
 cp .env.example .env              # pick the LLM; TBC_MODE=mock is the default
-npm test                          # 39 unit tests
+npm test                          # 40 unit tests
 
 npm run dev                       # control plane + dashboard :4000, merchant :4001, TBC mock :4002
-# open http://localhost:4000
+# open http://localhost:4000      dashboard   ·   http://localhost:4001/shop   the mock shop (storefront for humans, live bot wall)
 
 npm run demo -- --no-llm          # narrated 7-scene demo, no LLM needed (~20 s)
 npm run demo                      # same, with the real LLM agent in scene 2 (use Gemini for speed)
 npm run attacks                   # red-team suite (11 attacks); needs `npm run dev` running; also in the dashboard's Attack lab
 ```
+
+Recording / presenting: `npm run record` moves the old database aside (keys are kept), starts the stack, registers the demo agent and prints the URL `http://localhost:4000/?record=1&lang=en` (record mode hides dev noise and fits 1920×1080; `?record=0` turns it off). `npm run reset` only resets the database (stop `npm run dev` first). Click path: [DEMO.md](DEMO.md).
 
 More:
 
