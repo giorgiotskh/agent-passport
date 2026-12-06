@@ -193,6 +193,26 @@ async function executePaymentInner(pr: PaymentRequest, m: Mandate, approvedBy: "
   return succeed(pr, m, "merchant verified the devnet transaction on-chain before releasing the order");
 }
 
+/** Reconcile durable reservations from authoritative merchant status after timeout/restart. */
+async function reconcilePayingPayments(){
+  for(const pr of payments.all().filter(p=>p.status==="paying"&&p.rail==="tbc"&&p.order_id)){
+    try{
+      const r=await merchantCall(`/api/orders/${pr.order_id}`);
+      if(r.status!==200)continue;
+      pr.payment={...(pr.payment??{rail:"tbc",ref:"-",status:"unknown"}),status:r.json.attempts?.at(-1)?.status??pr.payment?.status??"unknown"};
+      if(r.json.status==="paid"){
+        pr.status="paying";payments.put(pr);
+        succeed(pr,mandates.get(pr.mandate_id)!,`reconciled TBC ${tbcMode} merchant order after interruption`);
+        inFlight.get(pr.mandate_id)?.delete(pr.id);
+        audit.append("payment_reconciled", "signer", `reconciled ${pr.total} GEL payment after service interruption`,{payment_request_id:pr.id,order_id:pr.order_id});
+      }else if(r.json.status==="payment_failed"){
+        fail(pr,`TBC declined: ${r.json.attempts?.at(-1)?.result_code??"payment failed"}`,r.json.attempts?.at(-1)?.result_code);
+        inFlight.get(pr.mandate_id)?.delete(pr.id);
+      }else payments.put(pr);
+    }catch{/* keep reservation until an authoritative result is available */}
+  }
+}
+
 function succeed(pr: PaymentRequest, m: Mandate, note: string) {
   const fresh = mandates.get(m.mandate_id)!;
   fresh.spent = round2(fresh.spent + pr.total);
@@ -603,4 +623,6 @@ const telegram = startTelegramApprovals((id, d) => decide(id, d, "telegram").the
 serve({ fetch: app.fetch, port: PORT, hostname: HOST }, () => {
   audit.append("control_plane_started", "control-plane", `control plane up; issuer key ${issuerKey.kid}; TBC ${tbcMode}; audit chain ${audit.verifyChain().ok ? "intact" : "BROKEN"}`);
   console.log(`Control plane + dashboard on ${SELF}   TBC: ${tbcMode}   Solana devnet payer: ${solPayer.publicKey.toBase58()}`);
+  void reconcilePayingPayments();
+  setInterval(()=>void reconcilePayingPayments(),2_000).unref();
 });
