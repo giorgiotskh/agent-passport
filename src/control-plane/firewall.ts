@@ -33,7 +33,10 @@ function sentenceBounds(t: string, i: number, len: number): [number, number] {
 }
 
 export function scanText(text: string): FirewallResult {
-  let s = String(text ?? "");
+  let s = String(text ?? "").normalize("NFKC");
+  const hadInvisible=/[​-‍﻿⁠‪-‮⁦-⁩]/.test(s);
+  if(hadInvisible)s=s.replace(/[​-‍﻿⁠‪-‮⁦-⁩]/g," ");
+  s = decodeEntities(s).replace(/[іӏΙı]/g,"i").replace(/[аӑ]/g,"a").replace(/[еёε]/g,"e").replace(/[оοօ]/g,"o").replace(/[рρ]/g,"p").replace(/[сϲ]/g,"c").replace(/[хχ]/g,"x");
   const findings: FirewallFinding[] = [];
   for (const r of RULES) {
     r.re.lastIndex = 0;
@@ -56,10 +59,15 @@ export function scanText(text: string): FirewallResult {
       lastStart = a;
     }
   }
+  if(hadInvisible)findings.push({rule:"invisible-chars",severity:"medium",excerpt:"zero-width or bidi formatting characters"});
+  const encoded=[...s.matchAll(/[A-Za-z0-9+/]{24,}={0,2}/g)];
+  for(const m of encoded){try{const decoded=Buffer.from(m[0],"base64").toString("utf8");if(/[\u0400-\u04ffA-Za-z]{8}/.test(decoded)){const nested=scanText(decoded);if(nested.findings.length){findings.push(...nested.findings.map(f=>({...f,rule:`decoded-${f.rule}`})));s=s.replace(m[0],REMOVED);}}}catch{}}
   s = s.replace(new RegExp(`(${REMOVED.replace(/[[\]]/g, "\\$&")}\\s*)+`, "g"), `${REMOVED} `).trim();
   const score = findings.reduce((n, f) => n + WEIGHT[f.severity], 0);
   return { verdict: score >= 6 ? "blocked" : score >= 3 ? "suspicious" : "clean", score, findings, sanitized: s };
 }
+
+function decodeEntities(s:string){return s.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);?/gi,(m,e)=>{const x=e.toLowerCase();if(x.startsWith("#x"))return String.fromCodePoint(parseInt(x.slice(2),16));if(x.startsWith("#"))return String.fromCodePoint(Number(x.slice(1)));return ({amp:"&",lt:"<",gt:">",quot:'"',apos:"'"} as Record<string,string>)[x]??m;});}
 
 export function scanJson(value: unknown): { result: FirewallResult; sanitized: unknown } {
   const findings: FirewallFinding[] = [];

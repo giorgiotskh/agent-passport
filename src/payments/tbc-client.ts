@@ -28,6 +28,8 @@ export class TbcApiError extends Error {
 
 export type TbcConfig = { baseUrl: string; apiKey: string; clientId: string; clientSecret: string; mode: "mock" | "live" };
 
+export function isAllowedSolanaRpc(url:string) { return url.replace(/\/$/,"")==="https://api.devnet.solana.com"; }
+
 export function tbcConfigFromEnv(): TbcConfig {
   const mode = process.env.TBC_MODE === "live" ? "live" : "mock";
   if (mode === "live") {
@@ -36,7 +38,7 @@ export function tbcConfigFromEnv(): TbcConfig {
   }
   return {
     mode,
-    baseUrl: process.env.TBC_BASE_URL ?? (mode === "live" ? "https://api.tbcbank.ge" : "http://localhost:4002"),
+    baseUrl: process.env.TBC_BASE_URL ?? (mode === "live" ? "https://api.tbcbank.ge" : `http://localhost:${process.env.MOCK_TBC_PORT ?? 4002}`),
     apiKey: process.env.TBC_API_KEY ?? "mock-apikey",
     clientId: process.env.TBC_CLIENT_ID ?? "mock-client",
     clientSecret: process.env.TBC_CLIENT_SECRET ?? "mock-secret",

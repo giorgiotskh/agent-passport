@@ -8,9 +8,10 @@ import {
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { randomBytes } from "node:crypto";
+import { isAllowedSolanaRpc } from "./tbc-client.ts";
 
 export const RPC_URL = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
-if (/mainnet/i.test(RPC_URL)) throw new Error("Mainnet is not allowed: test funds on devnet only");
+if (!isAllowedSolanaRpc(RPC_URL)) throw new Error("Only the official Solana devnet RPC is allowed");
 export const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 /** Demo FX, clearly mock: 1 GEL = 0.00002 devnet SOL (keeps devnet spending tiny). */
 export const SOL_PER_GEL = Number(process.env.SOL_PER_GEL ?? 0.00002);
