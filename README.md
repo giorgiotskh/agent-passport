@@ -190,6 +190,7 @@ $ npm run attacks
 | Double payment | One payment request per quote, one order per cart, no new charge while an attempt is pending | — |
 | Concurrent payments racing the budget | Budget and purchase count are reserved atomically before paying; the second of two simultaneous 89 GEL payments against 150 GEL is denied (`npm run race`, needs `npm run dev`) | reservation is in-process memory (a multi-instance control plane would need a DB transaction) |
 | Tampered logs | Hash chain + triggers forbid UPDATE/DELETE; `/api/audit/verify` recomputes the chain | whoever owns the DB file can rewrite the whole chain; anchoring hashes on-chain would fix it |
+| Compromised control plane | It is the trust anchor: it holds the issuer and signer keys, so a compromise breaks every mandate it manages. Intended deployment: run by the bank (keys in HSM/KMS), with the acquirer enforcing its own per-card limits as a second line | **Not mitigated in this demo**; this is the main residual risk of the design |
 | Key theft | Payment keys only in the signer process, generated into gitignored `data/keys/` | demo keys are files, not an HSM/KMS |
 | Dashboard abuse | Control plane, merchant and mock TBC bind to `127.0.0.1` by default; the control plane refuses cross-origin and non-JSON POSTs and foreign `Host` headers (CSRF, DNS rebinding); demo runner can be disabled (`DEMO_ENDPOINTS=0`) | no user login in the demo dashboard: anything running as you on localhost can use it |
 
