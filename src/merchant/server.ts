@@ -242,10 +242,12 @@ async function applyTbcStatus(o: Order, d: TbcPaymentDetails) {
   if (d.status === "WaitingConfirm") {
     if (Math.abs(d.amount - o.quote.total) > 0.001) {
       await report("payment_amount_mismatch", `TBC amount ${d.amount} != order ${o.quote.total}; releasing`, { order_id: o.order_id });
-      await tbc.cancel(d.payId).catch(() => {});
+      const released=await tbc.cancel(d.payId).catch(() => null);
+      if(released){att.status=released.status;setStatus(o,"payment_failed","amount mismatch; pre-authorization released");}
       return;
     }
-    d = await tbc.completePreAuth(d.payId, o.quote.total);
+    try{d = await tbc.completePreAuth(d.payId, o.quote.total);}
+    catch { o.last_sync=0; orderDb.put(o.order_id,o); return; } // retry reconciliation; reservation stays held
     att.status = d.status;
   }
   if (d.status === "Succeeded") {
@@ -258,6 +260,7 @@ async function applyTbcStatus(o: Order, d: TbcPaymentDetails) {
     const rc = RESULT_CODES[d.resultCode ?? ""];
     await report("payment_failed_tbc", `TBC ${d.status} for ${o.order_id}: ${d.resultCode ?? d.status}${rc ? ` (${rc.en} / ${rc.ka})` : ""}`, { order_id: o.order_id, pay_id: d.payId, result: d.resultCode ?? d.status });
   }
+  orderDb.put(o.order_id,o);
 }
 async function syncTbc(o: Order) {
   const att = o.attempts.at(-1);
@@ -266,6 +269,7 @@ async function syncTbc(o: Order) {
   try {
     await applyTbcStatus(o, await tbc.getPayment(att.pay_id)); // fallback when callbacks can't reach us (e.g. localhost in live mode)
   } catch { /* transient */ }
+  orderDb.put(o.order_id,o);
 }
 
 app.post("/api/tbc/callback", async (c) => {

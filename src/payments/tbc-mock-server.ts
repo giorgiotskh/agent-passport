@@ -37,6 +37,11 @@ type Pay = {
 };
 const payDb=openJsonStore(serviceDbPath("mock-tbc"),"mock_tbc_payments","pay_id");
 const pays = new Map(payDb.all<Pay>().map(p=>[p.payId,p]));
+for (const p of pays.values()) if (p.status === "Processing" && p.history.at(-1)?.note === "authorization in progress") {
+  // A process died after the mock recorded authorization intent. Do not authorize again;
+  // resolve this attempt as uncertain for merchant reconciliation.
+  p.resultCode="manual_review";setStatus(p,"Failed","interrupted authorization requires manual review");
+}
 const tokens = new Set<string>();
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const id = () => `tpay-${randomBytes(7).toString("hex")}`;
@@ -57,8 +62,9 @@ async function callback(p: Pay) {
   }
 }
 function authorize(p: Pay, card: CardNo) {
-  setStatus(p, "Processing", `card ${TEST_CARDS[card].mask}`);
+  setStatus(p, "Processing", "authorization in progress");
   setTimeout(() => {
+    if(!pays.has(p.payId))return;
     const result = TEST_CARDS[card].result;
     p.resultCode = result;
     if (result === "approved") {
