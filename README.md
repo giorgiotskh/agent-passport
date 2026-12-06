@@ -116,7 +116,7 @@ Georgian UI: [dashboard](docs/screenshots/dashboard.png) Â· [attack lab](docs/
 | LLM | any OpenAI-compatible endpoint with tool calling: local **Ollama `qwen3-coder:30b`** (default) or **Gemini 2.5 Flash** free tier |
 | Payments | TBC E-Commerce **TPay** API client (+ local mock server); **Solana devnet** via `@solana/web3.js` + Memo program |
 | UI | plain HTML/CSS/JS, Georgian + English, no framework |
-| Tests | `node:test` via `tsx --test` (48 tests) + live red-team suite (11 attacks) |
+| Tests | `node:test` via `tsx --test` (49 tests) + live red-team suite (11 attacks) |
 
 ## 5. Standards used (and how honestly)
 
@@ -305,8 +305,8 @@ See [packages/verifier/README.md](packages/verifier/README.md), the [Hono](packa
 
 ## Known limitations
 
-- Merchant order/payment rows survive a process restart in a manual service-level check, including a paid order and refund after restart. Automated test coverage verifies SQLite close/reopen behavior; it does not spawn and kill the services.
-- On merchant startup and before retry, persisted TPay attempts are queried. `WaitingConfirm` is completed; `Failed`/`Expired` ends the attempt; a completion API error leaves it pending for a later query. A mock `Processing` authorization found after process restart is moved to `manual_review` and is never re-authorized. Automated process-kill tests at every boundary and control-plane reservation recovery are not complete; ambiguous live-bank outcomes require manual review.
+- The service-level `scripts/service-restart-test.ts` kills the merchant after mock TBC enters authorization, restarts it, verifies the payment reconciles to paid, restarts both merchant and bank, then verifies the paid order and refund. The unit suite separately verifies SQLite close/reopen behavior.
+- On merchant startup and before retry, persisted TPay attempts are queried. `WaitingConfirm` is completed; `Failed`/`Expired` ends the attempt; a completion API error leaves it pending for a later query. A mock `Processing` authorization found after process restart is moved to `manual_review` and is never re-authorized. Kill-at-every-boundary coverage (including after capture but before control-plane accounting) is not complete; ambiguous live-bank outcomes require manual review.
 - Solana payment execution and live TBC credentials were not exercised in this QA environment.
 - The offline `/demo` is a browser simulation, not the real service stack.
 
