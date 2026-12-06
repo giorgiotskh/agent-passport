@@ -29,6 +29,7 @@ try{
   await wait(async()=>{try{return !!mdb.prepare("SELECT order_id FROM merchant_orders LIMIT 1").get();}catch{return false;}});
   const order=JSON.parse((mdb.prepare("SELECT json FROM merchant_orders LIMIT 1").get() as {json:string}).json);
   await wait(async()=>{try{const row=db.prepare("SELECT json FROM mock_tbc_payments LIMIT 1").get() as {json:string}|undefined;if(!row)return false;const p=JSON.parse(row.json);payId=p.payId;return p.status==="Processing"||p.status==="WaitingConfirm";}catch{return false;}});
+  await wait(async()=>{const r=await fetch(`${MERCHANT_URL}/api/orders/${order.order_id}`).catch(()=>null);if(!r?.ok)return false;return ((await r.json()) as any).attempts?.some((a:any)=>a.pay_id===payId)??false;});
   stop(merchant);merchant=undefined;
   await new Promise(r=>setTimeout(r,850)); // allow the mock authorization to settle without its callback receiver
   merchant=launch("src/merchant/server.ts");await wait(async()=>await ready(`${MERCHANT_URL}/.well-known/jwks.json`));
