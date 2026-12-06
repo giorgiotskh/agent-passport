@@ -306,7 +306,7 @@ See [packages/verifier/README.md](packages/verifier/README.md), the [Hono](packa
 ## Known limitations
 
 - Merchant order/payment rows survive a process restart in a manual service-level check, including a paid order and refund after restart. Automated test coverage verifies SQLite close/reopen behavior; it does not spawn and kill the services.
-- Reconciliation currently handles persisted mock statuses and retries pre-authorization completion. It cannot prove an ambiguous live-bank timeout outcome without bank support; manual review is required for unknown outcomes.
+- On merchant startup and before retry, persisted TPay attempts are queried. `WaitingConfirm` is completed; `Failed`/`Expired` ends the attempt; a completion API error leaves it pending for a later query. A mock `Processing` authorization found after process restart is moved to `manual_review` and is never re-authorized. Automated process-kill tests at every boundary and control-plane reservation recovery are not complete; ambiguous live-bank outcomes require manual review.
 - Solana payment execution and live TBC credentials were not exercised in this QA environment.
 - The offline `/demo` is a browser simulation, not the real service stack.
 
