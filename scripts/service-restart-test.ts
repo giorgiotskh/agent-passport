@@ -31,7 +31,7 @@ try{
   merchant=launch("src/merchant/server.ts");await wait(async()=>await ready(`${MERCHANT_URL}/.well-known/jwks.json`));
   const smokeCode=await Promise.race([smokeExit,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error(`smoke did not exit within 40s: ${output.join("")}`)),40_000))]);
   if(smokeCode!==0)throw new Error(`smoke exited ${smokeCode}: ${output.join("")}`);
-  await wait(async()=>{const r=await fetch(`${CONTROL_URL}/api/state`);const s=await r.json() as any;return s.payments.some((p:any)=>p.order_id&&p.status==="paid");});
+  await wait(async()=>{const r=await fetch(`${CONTROL_URL}/api/state`);const s=await r.json() as any;return s.payments.some((p:any)=>p.order_id===order.order_id&&p.status==="paid");});
   const orderRow=db.prepare("SELECT json FROM mock_tbc_payments WHERE pay_id=?").get(payId) as {json:string};
   const payment=JSON.parse(orderRow.json);if(payment.status!=="Succeeded")throw new Error(`bank payment status ${payment.status}`);
   const mdb=new DatabaseSync(merchantDb);const order=JSON.parse((mdb.prepare("SELECT json FROM merchant_orders LIMIT 1").get() as {json:string}).json);
