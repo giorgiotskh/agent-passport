@@ -71,3 +71,4 @@ h1 { letter-spacing: -1px; background: linear-gradient(90deg, #fff, #bfe9ff 70%)
 .shots { grid-template-columns: repeat(3, 1fr); } figure img { transition: transform .25s, box-shadow .25s; } figure img:hover { transform: scale(1.02); box-shadow: 0 16px 40px rgba(0,0,0,.5); }
 @media (max-width: 900px) { .tryit iframe { height: 640px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 900px) { code { overflow-wrap: anywhere; } .rvm { display: block; overflow-x: auto; } main { overflow-x: clip; } .tryit-bar { gap: 8px; } }
