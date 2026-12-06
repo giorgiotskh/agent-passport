@@ -8,7 +8,7 @@
 
 **Hackathon:** TBC × University of Georgia AI Hackathon, *Agentic Payments and AI E-commerce* (tracks 01 Mandates & Human Control, 02 Agent Security, 03 Agent-Ready Georgian Merchant, 04 Georgian Shopping Agent, 05 Refunds & Disputes), plus the Superteam Georgia Solana track.
 
-**Team:** GSAN · Giorgi, Sandro, Andria, Nika
+**Team:** Team GSAN · Giorgi, Sandro, Andria, Nikoloz
 
 **Contact:** georgeotskheli@gmail.com
 
