@@ -4,6 +4,8 @@ import {mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {openJsonStore} from "../src/shared/json-store.ts";
+import {tbcConfigFromEnv} from "../src/payments/tbc-client.ts";
+import {isAllowedSolanaRpc} from "../src/payments/tbc-client.ts";
 
 test("merchant and mock-bank SQLite rows survive restart and schema migration",()=>{
   const dir=mkdtempSync(join(tmpdir(),"agent-passport-db-"));
@@ -21,4 +23,11 @@ test("merchant and mock-bank SQLite rows survive restart and schema migration",(
     assert.deepEqual(merchant.all(),[order]);assert.deepEqual(bank.all(),[payment]);
     merchant.close();bank.close();
   } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+test("mock TBC port controls its default client URL and Solana only allows explicit devnet",()=>{
+  const oldPort=process.env.MOCK_TBC_PORT,oldBase=process.env.TBC_BASE_URL,oldMode=process.env.TBC_MODE;
+  try{delete process.env.TBC_BASE_URL;process.env.MOCK_TBC_PORT="6002";process.env.TBC_MODE="mock";assert.equal(tbcConfigFromEnv().baseUrl,"http://localhost:6002");
+    assert.equal(isAllowedSolanaRpc("https://api.devnet.solana.com"),true);assert.equal(isAllowedSolanaRpc("https://evil.example/devnet"),false);assert.equal(isAllowedSolanaRpc("https://api.mainnet-beta.solana.com"),false);
+  }finally{if(oldPort===undefined)delete process.env.MOCK_TBC_PORT;else process.env.MOCK_TBC_PORT=oldPort;if(oldBase===undefined)delete process.env.TBC_BASE_URL;else process.env.TBC_BASE_URL=oldBase;if(oldMode===undefined)delete process.env.TBC_MODE;else process.env.TBC_MODE=oldMode;}
 });

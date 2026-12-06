@@ -116,7 +116,7 @@ Georgian UI: [dashboard](docs/screenshots/dashboard.png) · [attack lab](docs/sc
 | LLM | any OpenAI-compatible endpoint with tool calling: local **Ollama `qwen3-coder:30b`** (default) or **Gemini 2.5 Flash** free tier |
 | Payments | TBC E-Commerce **TPay** API client (+ local mock server); **Solana devnet** via `@solana/web3.js` + Memo program |
 | UI | plain HTML/CSS/JS, Georgian + English, no framework |
-| Tests | `node:test` via `tsx --test` (40 tests) + live red-team suite (11 attacks) |
+| Tests | `node:test` via `tsx --test` (47 tests) + live red-team suite (11 attacks) |
 
 ## 5. Standards used (and how honestly)
 
@@ -140,6 +140,7 @@ Georgian UI: [dashboard](docs/screenshots/dashboard.png) · [attack lab](docs/sc
 | Merchant verifier middleware (Hono / Express / Web `Request`) | **Real**, tested; not yet published to npm |
 | Solana devnet payment + memo + on-chain verification + refund transfer | **Real code, devnet test SOL only.** The payer must be funded once at faucet.solana.com (the public airdrop API returns 410). Unfunded → stops before sending, with a clear message. |
 | TBC payment | **Mock by default:** a local server imitating the documented TPay endpoints (pre-auth, callback, completion, cancel, saved cards, decline codes, hosted checkout page). **Live adapter** behind `TBC_MODE=live`, built from the public docs only; untested against the real API because merchant test credentials are needed. Open questions are listed in [docs/tbc-tpay-notes.md](docs/tbc-tpay-notes.md). |
+| Local merchant and mock-bank records | SQLite JSON rows in `data/merchant.db` and `data/mock-tbc.db`; safe create-if-missing tables. Restarted orders/payments are restored. |
 | Saved TBC cards (`rec_demo_*`) | **Mock.** In production a `recId` comes from a first payment with `saveCard`; that flow is not wired yet. |
 | Merchant shop and catalog (“Gudauri Gear”), storefront page `/shop` | **Mock** demo data (the page says so; product pictures are vector illustrations; the bot-wall screen and the verified-agent log are real verifier outcomes), incl. one injected product (gg-007) and one dominated product (gg-004) |
 | Ratings and offers | **Mock** data, but **signed** by the merchant and verified by the gate |
@@ -222,6 +223,7 @@ $ npm run attacks
 | Tampered logs | Hash chain + triggers forbid UPDATE/DELETE; `/api/audit/verify` recomputes the chain | whoever owns the DB file can rewrite the whole chain; anchoring hashes on-chain would fix it |
 | Compromised control plane | It is the trust anchor: it holds the issuer and signer keys, so a compromise breaks every mandate it manages. Intended deployment: run by the bank (keys in HSM/KMS), with the acquirer enforcing its own per-card limits as a second line | **Not mitigated in this demo**; this is the main residual risk of the design |
 | Key theft | Payment keys only in the signer process, generated into gitignored `data/keys/` | demo keys are files, not an HSM/KMS |
+| Service restart during payment | Merchant orders and mock TPay records persist; unresolved authorization status is queried and completion retried without issuing another saved-card request | Live bank crash recovery and operator resolution of ambiguous live responses are not validated |
 | Dashboard abuse | Control plane, merchant and mock TBC bind to `127.0.0.1` by default; the control plane refuses cross-origin and non-JSON POSTs and foreign `Host` headers (CSRF, DNS rebinding); demo runner can be disabled (`DEMO_ENDPOINTS=0`) | no user login in the demo dashboard: anything running as you on localhost can use it |
 
 ## 9. Setup & run
@@ -300,6 +302,13 @@ See [packages/verifier/README.md](packages/verifier/README.md), the [Hono](packa
 - **Model choice:** local Qwen (private, free, ~1 min per step on a laptop) or Gemini Flash (fast). All safety lives outside the model, so the LLM is swappable.
 
 ## 12. Repo notes
+
+## Known limitations
+
+- The persisted service rows and unit-level restart behavior are tested; the full merchant + mock bank kill/restart/refund acceptance scenario is still being verified.
+- Reconciliation currently handles persisted mock statuses and retries pre-authorization completion. It cannot prove an ambiguous live-bank timeout outcome without bank support; manual review is required for unknown outcomes.
+- Solana payment execution and live TBC credentials were not exercised in this QA environment.
+- The offline `/demo` is a browser simulation, not the real service stack.
 
 - [DEMO.md](DEMO.md): shot-by-shot 2-minute video script and live demo order.
 - [site/](site/): static public website (KA/EN) for Cloudflare Pages; deploy steps in [site/DEPLOY.md](site/DEPLOY.md).
