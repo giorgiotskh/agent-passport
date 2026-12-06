@@ -97,3 +97,4 @@ html[data-lang=ka] h1{font-size:clamp(30px,3.15vw,49px);letter-spacing:-1.3px;li
 @media (max-width: 900px) { code { overflow-wrap: anywhere; } .rvm { display: block; overflow-x: auto; } main { overflow-x: clip; } }
 
 @media(max-width:760px){.btn,.lang{min-height:44px;display:inline-flex;align-items:center}}
+a.shot-link{display:block;cursor:zoom-in;border-radius:10px}a.shot-link:focus-visible{outline:2px solid #6ea8ff;outline-offset:3px}
