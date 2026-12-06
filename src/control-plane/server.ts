@@ -17,6 +17,7 @@ import { agentPassportGuard, cachedJwks } from "../shared/passport-verify.ts";
 import { ISSUER, MERCHANT_URL, MERCHANT_ID, round2, type Mandate, type PassportClaims, type PaymentRequest, type Quote, type Rail, type CartMandateClaims, type Intent } from "../shared/types.ts";
 import { mandates, payments, revocations, audit, flagged } from "./store.ts";
 import { startTelegramApprovals } from "./telegram.ts";
+import { mandateInput } from "./input.ts";
 import { evaluate, approvalSummary, approvalCard } from "./gate.ts";
 import { assessChoice, type Offer } from "./alternatives.ts";
 import { scanText, scanJson } from "./firewall.ts";
@@ -304,6 +305,12 @@ app.use("*", async (c, next) => {
     const origin = c.req.header("origin");
     if (origin && new URL(origin).host !== c.req.header("host")) return c.json({ error: "cross-origin request refused" }, 403);
     if (c.req.path !== "/mcp" && !(c.req.header("content-type") ?? "").toLowerCase().startsWith("application/json")) return c.json({ error: "content-type must be application/json" }, 415);
+    if (c.req.path !== "/mcp") {
+      try {
+        const body = await c.req.raw.clone().json();
+        if (!body || typeof body !== "object" || Array.isArray(body)) return c.json({ error: "JSON object required" }, 400);
+      } catch { return c.json({ error: "invalid JSON body" }, 400); }
+    }
   }
   await next();
 });
@@ -340,6 +347,8 @@ const LEGACY_CARDS: Record<string, string> = { "4111111111111111": "rec_demo_vis
 
 app.post("/api/mandates", async (c) => {
   const b = await c.req.json<any>();
+  const parsed = mandateInput.safeParse(b);
+  if (!parsed.success) return c.json({ error: "invalid mandate", issues: parsed.error.issues.map((i) => ({ field: i.path.join("."), message: i.message })) }, 400);
   const agent = b.agent_id ? agents.get(b.agent_id) : [...agents.values()].at(-1);
   if (!agent) return c.json({ error: "no registered agent; run `npm run agent -- --register` once" }, 400);
   const rec = b.tbc_rec_id === null || b.tbc_rec_id === "hosted" ? null : String(b.tbc_rec_id ?? LEGACY_CARDS[b.test_card] ?? "rec_demo_visa_ok");
@@ -415,6 +424,7 @@ async function decide(id: string, decision: "approve" | "deny", via: string): Pr
 
 app.post("/api/payments/:id/decision", async (c) => {
   const { decision } = await c.req.json<{ decision: "approve" | "deny" }>();
+  if (decision !== "approve" && decision !== "deny") return c.json({ error: "decision must be approve or deny" }, 400);
   const r = await decide(c.req.param("id"), decision === "approve" ? "approve" : "deny", "dashboard");
   return r.error ? c.json({ error: r.error }, r.status as 404 | 409) : c.json(r.view);
 });
