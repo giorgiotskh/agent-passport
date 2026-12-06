@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gudauri Gear · mock shop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 26 12 8l5 8 3-4 10 14z' fill='%230ea5e9'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/shop/shop.css" />
+</head>
+<body>
+  <div class="mockbar"><b>MOCK</b> <span data-i="mockbar"></span></div>
+  <header class="top">
+    <a class="logo" href="/shop"><svg width="30" height="30" viewBox="0 0 32 32"><path d="M2 27 13 7l5 9 3-4 9 15z" fill="#0ea5e9"/><path d="M13 7l5 9-3 3-3-5z" fill="#fff" opacity=".85"/></svg><span>Gudauri <b>Gear</b></span></a>
+    <div class="modes" id="modes" role="tablist">
+      <button data-mode="human" class="on" data-i="m_human"></button>
+      <button data-mode="bot" data-i="m_bot"></button>
+      <button data-mode="agent" data-i="m_agent"></button>
+    </div>
+    <div id="verifiedBadge" class="vbadge hidden"></div>
+    <button id="lang" class="lang">EN</button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow" data-i="eyebrow"></p>
+      <h1 data-i="hero_h"></h1>
+      <p class="sub" data-i="hero_p"></p>
+    </div>
+    <aside class="visitors card" id="visitors"></aside>
+  </section>
+
+  <div class="toolbar">
+    <div class="pills" id="cats"></div>
+    <label class="botview"><input type="checkbox" id="rawToggle" /> <span data-i="rawview"></span></label>
+  </div>
+  <main id="grid" class="grid"></main>
+
+  <!-- bot wall -->
+  <div id="wall" class="wall hidden" role="dialog" aria-modal="true">
+    <div class="wall-box">
+      <div class="shield">⛔</div>
+      <h2 data-i="wall_h"></h2>
+      <p data-i="wall_p"></p>
+      <div class="req"><div class="k" data-i="wall_req"></div><pre id="wallReq"></pre></div>
+      <div class="res"><div class="k" data-i="wall_res"></div><pre id="wallRes"></pre></div>
+      <p class="hint" data-i="wall_hint"></p>
+      <button id="wallClose" class="btn" data-i="wall_close"></button>
+    </div>
+  </div>
+  <script src="/shop/shop.js"></script>
+</body>
+</html>

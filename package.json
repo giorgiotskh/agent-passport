@@ -14,6 +14,8 @@
     "solana:setup": "tsx scripts/solana-setup.ts",
     "attacks": "tsx scripts/attacks.ts",
     "smoke": "tsx scripts/smoke.ts",
+    "reset": "tsx scripts/reset.ts",
+    "record": "tsx scripts/reset.ts --start",
     "mocktbc": "tsx src/payments/tbc-mock-server.ts"
   },
   "dependencies": {

@@ -6,6 +6,10 @@
   const safeUrl = (u) => (/^https?:\/\//i.test(String(u ?? "")) ? esc(u) : "#");
   const gel = (n) => `${Number(n ?? 0).toFixed(2).replace(/\.00$/, "")} ₾`;
 
+  // Record mode (?record=1, sticky for the tab; ?record=0 turns it off): hides dev noise, tuned for 1920x1080 screen recording.
+  const rq = new URLSearchParams(location.search).get("record");
+  if (rq === "1") sessionStorage.setItem("ap_rec", "1"); else if (rq === "0") sessionStorage.removeItem("ap_rec");
+  if (sessionStorage.getItem("ap_rec") === "1") document.body.classList.add("rec");
   let lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("ap_lang") || "ka";
   const t = (k) => (window.I18N[lang] && window.I18N[lang][k]) ?? window.I18N.en[k] ?? k;
 

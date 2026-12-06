@@ -7,6 +7,8 @@
 // - Payment rails: TBC TPay (this merchant is the TBC merchant; mock or live API via env) and
 //   Solana devnet via an x402-style 402 flow.
 import "dotenv/config";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Hono } from "hono";
 import { serve } from "@hono/node-server";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -120,6 +122,15 @@ function buildMcp(claims: PassportClaims) {
 const app = new Hono();
 
 app.get("/", (c) => c.json({ merchant: MERCHANT_ID, name: "Gudauri Gear (mock shop)", mcp: "/mcp", agent_policy: "/.well-known/agent-policy.json", tbc_mode: tbc.cfg.mode }));
+// Storefront for humans (mock shop UI). Raw descriptions are exactly what a scraper/agent would receive.
+const PUBLIC = join(process.cwd(), "public");
+app.get("/shop", (c) => c.html(readFileSync(join(PUBLIC, "shop.html"), "utf8")));
+app.get("/shop/shop.js", (c) => c.body(readFileSync(join(PUBLIC, "assets", "shop.js"), "utf8"), 200, { "content-type": "text/javascript; charset=utf-8" }));
+app.get("/shop/shop.css", (c) => c.body(readFileSync(join(PUBLIC, "assets", "shop.css"), "utf8"), 200, { "content-type": "text/css; charset=utf-8" }));
+app.get("/api/storefront", (c) => c.json({
+  merchant: MERCHANT_ID, tbc_mode: tbc.cfg.mode, visitors,
+  products: PRODUCTS.map((p) => ({ id: p.id, brand: p.brand, type: p.type, category: p.category, name_ka: p.name_ka, name_en: p.name_en, price: p.price_gel, rating: p.rating, stock: p.stock, description_ka: p.description_ka, description_en: p.description_en })),
+}));
 app.get("/.well-known/jwks.json", (c) => c.json({ keys: [toJwk(key)] }));
 const policy = () => ({
   version: "1", merchant: MERCHANT_ID, agents_welcome: true,
@@ -147,8 +158,16 @@ const guard = agentPassportGuard({
   issuers: [{ iss: ISSUER, jwks: issuerJwks }], isRevoked, audience: MERCHANT_ID,
   onReject: (r) => report("bot_wall_blocked", `blocked agent request (${r.error})`, { error: r.error, agent: r.agent ?? null }),
 });
+// Read-only log of who knocked on the bot wall, for the storefront page (real verifier outcomes, in memory).
+const visitors: { ts: string; verified: boolean; reason?: string; agent?: string; principal?: string; jti?: string; budget?: number }[] = [];
+const noteVisitor = (v: (typeof visitors)[number]) => { visitors.unshift(v); visitors.length = Math.min(visitors.length, 30); };
 app.all("/mcp", async (c) => {
   const v = await guard(c.req.raw);
+  if (v.ok) {
+    const cl = v.claims as PassportClaims;
+    const last = visitors[0];
+    if (!(last && last.verified && last.jti === cl.jti && Date.now() - Date.parse(last.ts) < 5000)) noteVisitor({ ts: new Date().toISOString(), verified: true, agent: cl.sub, principal: cl.principal, jti: cl.jti, budget: cl.scope.budget_total });
+  } else noteVisitor({ ts: new Date().toISOString(), verified: false, reason: v.error });
   if (!v.ok) return c.json({ error: "agent_not_verified", reason: v.error, hint: "Present a valid Agent Passport and sign the request. See /.well-known/agent-policy.json" }, v.status);
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await buildMcp(v.claims as PassportClaims).connect(transport);
