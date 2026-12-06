@@ -4,7 +4,7 @@
 
 > **ქართულად მოკლედ:** Agent Passport არის AI აგენტის „პასპორტი“: ხელმოწერილი, მოკლევადიანი დოკუმენტი, რომელშიც წერია ვინ არის აგენტი, ვის სახელით მოქმედებს და რამდენის დახარჯვა შეუძლია. მაღაზია ამოწმებს პასპორტს (სანდო აგენტს უშვებს, უცნობ ბოტს ბლოკავს). აგენტისგან დამოუკიდებელი საკონტროლო ფენა კი ყოველ გადახდას ამოწმებს მანდატთან, აგენტის არჩევანს ადარებს მაღაზიის ხელმოწერილ შეთავაზებებს, ბლოკავს Prompt Injection-ს და საჭიროების შემთხვევაში ადამიანს ეკითხება. გადახდა ხდება TBC E-Commerce-ის (ლოკალური სატესტო სერვერი ან ნამდვილი API) ან Solana Devnet-ის გავლით. ყველა მოქმედება იწერება ჰეშ-ჯაჭვით დაცულ აუდიტის ჟურნალში.
 
-**Demo video (2 min):** https://agent-passport-76j.pages.dev/video/
+**▶ [Watch the 2-min demo](https://www.youtube.com/watch?v=WxHrFILki8Y)** (also on the [site](https://agent-passport-76j.pages.dev/video/))
 
 **Live site + interactive demo:** https://agent-passport-76j.pages.dev (the in-page demo is an offline browser simulation; the real system is this repo, see *Real vs mock*).
 
