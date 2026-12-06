@@ -4,6 +4,8 @@
 
 > **ქართულად მოკლედ:** Agent Passport არის AI აგენტის „პასპორტი“: ხელმოწერილი, მოკლევადიანი დოკუმენტი, რომელშიც წერია ვინ არის აგენტი, ვის სახელით მოქმედებს და რამდენის დახარჯვა შეუძლია. მაღაზია ამოწმებს პასპორტს (სანდო აგენტს უშვებს, უცნობ ბოტს ბლოკავს). აგენტისგან დამოუკიდებელი საკონტროლო ფენა კი ყოველ გადახდას ამოწმებს მანდატთან, აგენტის არჩევანს ადარებს მაღაზიის ხელმოწერილ შეთავაზებებს, ბლოკავს Prompt Injection-ს და საჭიროების შემთხვევაში ადამიანს ეკითხება. გადახდა ხდება TBC E-Commerce-ის (ლოკალური სატესტო სერვერი ან ნამდვილი API) ან Solana Devnet-ის გავლით. ყველა მოქმედება იწერება ჰეშ-ჯაჭვით დაცულ აუდიტის ჟურნალში.
 
+**Live site + interactive demo:** https://agent-passport-76j.pages.dev (the in-page demo is an offline browser simulation; the real system is this repo, see *Real vs mock*).
+
 **Hackathon:** TBC × University of Georgia AI Hackathon, *Agentic Payments and AI E-commerce* (tracks 01 Mandates & Human Control, 02 Agent Security, 03 Agent-Ready Georgian Merchant, 04 Georgian Shopping Agent, 05 Refunds & Disputes), plus the Superteam Georgia Solana track.
 
 **Team / contact:** _TODO: names, roles, email / Telegram_

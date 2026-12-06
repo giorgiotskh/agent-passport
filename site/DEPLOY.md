@@ -31,4 +31,4 @@ In the Cloudflare dashboard: *Workers & Pages → Create → Pages → Connect t
 - Paste the 2-minute video embed into the `<div class="video">` in `index.html` (YouTube via `https://www.youtube-nocookie.com/embed/<id>` or Loom). Both hosts are already allowed in `_headers` (CSP `frame-src`).
 - `demo/index.html` is a copy of the repo-root `demo/index.html`; re-copy it if that file changes. `_headers` allows inline script/style only under `/demo/*`.
 - If you change the screenshots in `docs/screenshots/`, copy them to `site/img/` again.
-- Then add the site URL to the README header.
+- Live deployment: https://agent-passport-76j.pages.dev (Cloudflare Pages project `agent-passport`). Redeploy with the `wrangler pages deploy` command above.
