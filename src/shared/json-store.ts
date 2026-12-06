@@ -17,4 +17,4 @@ export function openJsonStore(filename: string, table: string, key: string) {
   };
 }
 
-export const serviceDbPath=(name:string)=>process.env[`${name.toUpperCase()}_DB`] ?? join(process.cwd(),"data",`${name}.db`);
+export const serviceDbPath=(name:string)=>process.env[`${name.toUpperCase().replace(/-/g,"_")}_DB`] ?? join(process.cwd(),"data",`${name}.db`);

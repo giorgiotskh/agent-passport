@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {mkdtempSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
-import {openJsonStore} from "../src/shared/json-store.ts";
+import {openJsonStore,serviceDbPath} from "../src/shared/json-store.ts";
 import {tbcConfigFromEnv} from "../src/payments/tbc-client.ts";
 import {isAllowedSolanaRpc} from "../src/payments/tbc-client.ts";
 import {recoverInterruptedAuthorization} from "../src/payments/recovery.ts";
@@ -24,6 +24,11 @@ test("merchant and mock-bank SQLite rows survive restart and schema migration",(
     assert.deepEqual(merchant.all(),[order]);assert.deepEqual(bank.all(),[payment]);
     merchant.close();bank.close();
   } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+test("mock TBC DB override maps to a valid environment variable",()=>{
+  const old=process.env.MOCK_TBC_DB;process.env.MOCK_TBC_DB="qa/mock.db";
+  try{assert.equal(serviceDbPath("mock-tbc"),"qa/mock.db");}finally{if(old===undefined)delete process.env.MOCK_TBC_DB;else process.env.MOCK_TBC_DB=old;}
 });
 
 test("mock TBC port controls its default client URL and Solana only allows explicit devnet",()=>{
