@@ -8,14 +8,16 @@
 
 **Hackathon:** TBC × University of Georgia AI Hackathon, *Agentic Payments and AI E-commerce* (tracks 01 Mandates & Human Control, 02 Agent Security, 03 Agent-Ready Georgian Merchant, 04 Georgian Shopping Agent, 05 Refunds & Disputes), plus the Superteam Georgia Solana track.
 
-**Team / contact:** _TODO: names, roles, email / Telegram_
+**Team:** GSAN · Giorgi, Sandro, Andria, Nika
+
+**Contact:** georgeotskheli@gmail.com
 
 ![Dashboard](docs/screenshots/dashboard-en.png)
 
 ---
 
 ## Contents
-1. [Problem](#1-problem) · 2. [What it does](#2-what-it-does) · 3. [Architecture](#3-architecture) · 4. [Tech stack](#4-tech-stack) · 5. [Standards](#5-standards-used-and-how-honestly) · 6. [Real vs mock](#6-real-vs-mock) · 7. [Failure scenarios](#7-failure-scenarios-all-demoable) · 8. [Threat model](#8-threat-model) · 9. [Setup & run](#9-setup--run) · 10. [Merchant integration](#10-merchant-integration) · 11. [Trade-offs & scaling](#11-trade-offs-errors-scaling) · 12. [Repo notes](#12-repo-notes)
+1. [Problem](#1-problem) · 2. [What it does](#2-what-it-does) · 3. [Architecture](#3-architecture) · 4. [Tech stack](#4-tech-stack) · 5. [Standards](#5-standards-used-and-how-honestly) · 6. [Real vs mock](#6-real-vs-mock) · [Solana evidence](#solana-devnet-evidence) · [Business reality](#business-reality) · 7. [Failure scenarios](#7-failure-scenarios-all-demoable) · 8. [Threat model](#8-threat-model) · 9. [Setup & run](#9-setup--run) · 10. [Merchant integration](#10-merchant-integration) · 11. [Trade-offs & scaling](#11-trade-offs-errors-scaling) · 12. [Repo notes](#12-repo-notes)
 
 ## 1. Problem
 
@@ -135,11 +137,37 @@ Georgian UI: [dashboard](docs/screenshots/dashboard.png) · [attack lab](docs/sc
 | MCP servers and clients | **Real** |
 | Merchant verifier middleware (Hono / Express / Web `Request`) | **Real**, tested; not yet published to npm |
 | Solana devnet payment + memo + on-chain verification + refund transfer | **Real code, devnet test SOL only.** The payer must be funded once at faucet.solana.com (the public airdrop API returns 410). Unfunded → stops before sending, with a clear message. |
-| TBC payment | **Mock by default:** a local server imitating the documented TPay endpoints (pre-auth, callback, completion, cancel, saved cards, decline codes, hosted checkout page). **Live adapter** behind `TBC_MODE=live`, built from the public docs only; untested against the real API because merchant test credentials are needed. Ambiguities are listed as TODOs in [docs/tbc-tpay-notes.md](docs/tbc-tpay-notes.md). |
+| TBC payment | **Mock by default:** a local server imitating the documented TPay endpoints (pre-auth, callback, completion, cancel, saved cards, decline codes, hosted checkout page). **Live adapter** behind `TBC_MODE=live`, built from the public docs only; untested against the real API because merchant test credentials are needed. Open questions are listed in [docs/tbc-tpay-notes.md](docs/tbc-tpay-notes.md). |
 | Saved TBC cards (`rec_demo_*`) | **Mock.** In production a `recId` comes from a first payment with `saveCard`; that flow is not wired yet. |
 | Merchant shop and catalog (“Gudauri Gear”), storefront page `/shop` | **Mock** demo data (the page says so; product pictures are vector illustrations; the bot-wall screen and the verified-agent log are real verifier outcomes), incl. one injected product (gg-007) and one dominated product (gg-004) |
 | Ratings and offers | **Mock** data, but **signed** by the merchant and verified by the gate |
 | Real money, real cards, production keys, mainnet | **Not used** (mainnet RPC URLs are refused in code) |
+
+## Solana devnet evidence
+
+Solana devnet adapter implemented; transaction pending. The devnet payer is not funded yet, so no on-chain transaction has been produced and none is claimed. The unfunded path is tested: it stops before sending anything.
+
+## Business reality
+
+What a real rollout would look like, and what is **not** built. This section is consistent with [Real vs mock](#6-real-vs-mock); where something is a mock or untested it says so.
+
+**Who pays.**
+- *Merchants* adopt a small verifier middleware (Hono / Express / Web `Request`, see [section 10](#10-merchant-integration)). It is tested here but **not published to npm** and not deployed at any real merchant.
+- *Users and companies* would buy passports (mandates with a budget, categories and an expiry) from an *issuer*. The issuer here is our own control plane. **No pricing, billing or issuer licensing exists**; this is a model, not a product.
+
+**Liability and fraud.**
+- Every purchase leaves an evidence trail: the merchant's signed offer, the signed **cart mandate** (hash of the exact cart + hash of the mandate), the human approval when one was needed, and a hash-chained audit log. The dispute bundle collects these.
+- Damage is bounded by code, not by the model: budget, per-purchase cap, category and merchant policy are enforced deterministically, and anything outside them goes to a human.
+- Not done: **no legal liability framework, no insurance, no chargeback or dispute workflow with a real bank**. The residual risk of a compromised control plane is unmitigated (see the threat model). The evidence trail supports a dispute; it does not decide one.
+
+**Privacy.**
+- Stored locally (SQLite and gitignored key files): mandates, passports, payments, merchant events and the audit log, including the principal's display name and the task text. Product data is the demo merchant's catalog.
+- The LLM never receives private keys (signing happens in code outside the model) and never receives card numbers. It sees the task, the mandate summary and firewall-filtered tool results. With a hosted model such as Gemini those prompts go to that provider; the local Ollama option keeps them on the machine.
+- Not done: no data-retention policy, no legal review of data-protection obligations, and no dashboard access control beyond binding to localhost.
+
+**Bank path.**
+- Today the TBC TPay flow runs against a **local mock server**. A **live adapter** (`TBC_MODE=live`) is implemented from the public documentation but is **untested**, because we have no sandbox credentials. Saved-card (`recId`) enrolment is not wired.
+- Next: obtain sandbox credentials, run the adapter against them, wire first-payment card saving, then pilot with one merchant.
 
 ## 7. Failure scenarios (all demoable)
 
@@ -186,7 +214,7 @@ $ npm run attacks
 | Forged / edited passport | Ed25519 signature, JWKS verification | — |
 | Revocation | Merchant checks the revocation list (1 s cache, **fail closed**); gate re-checks before paying | ≤ 1 s window |
 | Misleading approval prompt | Approval card generated by the control plane from verified data, not agent or merchant prose | user fatigue / rubber-stamping |
-| Forged bank callback | Merchant ignores the callback body and re-queries the bank | TBC callback authenticity scheme not documented (TODO) |
+| Forged bank callback | Merchant ignores the callback body and re-queries the bank | TBC callback authenticity scheme not documented |
 | Double payment | One payment request per quote, one order per cart, no new charge while an attempt is pending | — |
 | Concurrent payments racing the budget | Budget and purchase count are reserved atomically before paying; the second of two simultaneous 89 GEL payments against 150 GEL is denied (`npm run race`, needs `npm run dev`) | reservation is in-process memory (a multi-instance control plane would need a DB transaction) |
 | Tampered logs | Hash chain + triggers forbid UPDATE/DELETE; `/api/audit/verify` recomputes the chain | whoever owns the DB file can rewrite the whole chain; anchoring hashes on-chain would fix it |

@@ -135,6 +135,17 @@ app.post("/agent/checkout", (c) =&gt; {
       </table>
     </section>
 
+    <!-- BUSINESS -->
+    <section id="business">
+      <h2><span class="ka">ბიზნეს რეალობა</span><span class="en">Business reality</span></h2>
+      <div class="cards two">
+        <article><h3><span class="ka">ვინ იხდის</span><span class="en">Who pays</span></h3><p><span class="ka">მაღაზია ამატებს პატარა ვერიფიკატორ-მიდლვეარს; მომხმარებელი ან კომპანია ყიდულობს პასპორტებს გამცემისგან. ფასი, ბილინგი და ლიცენზია ჯერ არ არსებობს; ეს მოდელია და არა პროდუქტი.</span><span class="en">Merchants add a small verifier middleware; users and companies buy passports from an issuer. No pricing, billing or licensing exists yet: this is a model, not a product.</span></p></article>
+        <article><h3><span class="ka">პასუხისმგებლობა და თაღლითობა</span><span class="en">Liability and fraud</span></h3><p><span class="ka">ხელმოწერილი კალათის მანდატი და ჰეშ-ჯაჭვური ჟურნალი ტოვებს მტკიცებულებას; ბიუჯეტი და მაღაზიის პოლიტიკა ზარალს ზღუდავს. იურიდიული ჩარჩო, დაზღვევა და ბანკთან რეალური დავის პროცესი არ არის.</span><span class="en">The signed cart mandate and hash-chained log leave an evidence trail; budget and merchant policy bound the damage. Not built: a legal framework, insurance, or a real bank dispute process.</span></p></article>
+        <article><h3><span class="ka">კონფიდენციალურობა</span><span class="en">Privacy</span></h3><p><span class="ka">ლოკალურად ინახება მანდატები, გადახდები და აუდიტის ჟურნალი. LLM არასოდეს იღებს კერძო გასაღებებს ან ბარათის ნომრებს. ჰოსტინგ-მოდელის (მაგ. Gemini) შემთხვევაში მოთხოვნები მის პროვაიდერთან გადადის. შენახვის პოლიტიკა ჯერ არ არის.</span><span class="en">Mandates, payments and the audit log are stored locally. The LLM never receives private keys or card numbers. With a hosted model (e.g. Gemini) prompts go to that provider. No retention policy yet.</span></p></article>
+        <article><h3><span class="ka">ბანკის გზა</span><span class="en">Bank path</span></h3><p><span class="ka">დღეს TBC TPay სატესტო (mock) სერვერზე მუშაობს. ნამდვილი ადაპტერი დაწერილია საჯარო დოკუმენტაციით, მაგრამ სანდბოქსის მონაცემების გარეშე გამოუცდელია.</span><span class="en">Today TBC TPay runs against a local mock server. A live adapter is implemented from the public docs but untested without sandbox credentials.</span></p></article>
+      </div>
+    </section>
+
     <!-- SECURITY -->
     <section id="security">
       <h2><span class="ka">საფრთხეების მოდელი</span><span class="en">Threat model</span></h2>
@@ -175,6 +186,7 @@ npm run attacks                   # 11 real attacks</code></pre>
 
   <footer>
     <span>Agent Passport · MIT · <a href="https://github.com/giorgiotskh/agent-passport">GitHub</a></span>
+    <span>GSAN · Giorgi, Sandro, Andria, Nika · <a href="mailto:georgeotskheli@gmail.com">georgeotskheli@gmail.com</a></span>
     <span class="ka">ჰაკათონის პროექტი. ნამდვილი ფული არ გამოიყენება.</span><span class="en">Hackathon project. No real money is used.</span>
   </footer>
   <script src="site.js"></script>
