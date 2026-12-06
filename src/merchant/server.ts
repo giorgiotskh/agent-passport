@@ -53,6 +53,7 @@ const quoteDb=openJsonStore(serviceDbPath("merchant"),"merchant_quotes","quote_i
 const orderDb=openJsonStore(serviceDbPath("merchant"),"merchant_orders","order_id");
 const quotes = new Map(quoteDb.all<{quote_id:string;quote:Quote;jws:string}>().map(q=>[q.quote_id,{quote:q.quote,jws:q.jws}]));
 const orders = new Map(orderDb.all<Order>().map(o=>[o.order_id,o]));
+const currentOrderStatus=(o:Order):string=>o.status;
 const setStatus = (o: Order, status: Order["status"], note?: string) => {
   o.status = status;
   o.history.push({ at: new Date().toISOString(), status, note });
@@ -272,6 +273,11 @@ async function syncTbc(o: Order) {
   orderDb.put(o.order_id,o);
 }
 
+/** Recover mock/live TPay attempts left unresolved by a merchant process restart. */
+export async function reconcileOutstandingOrders(){
+  for(const o of orders.values())if(o.rail==="tbc"&&o.status==="awaiting_payment"&&o.attempts.length){o.last_sync=0;await syncTbc(o);}
+}
+
 app.post("/api/tbc/callback", async (c) => {
   const { PaymentId } = await c.req.json<{ PaymentId: string }>().catch(() => ({ PaymentId: "" }));
   const o = byPayId(PaymentId);
@@ -293,6 +299,8 @@ app.post("/api/orders/:id/pay", async (c) => {
   if (o.status === "refunded") return c.json({ error: "order refunded" }, 409);
 
   if (o.rail === "tbc") {
+    await syncTbc(o);
+    if(currentOrderStatus(o)==="paid"||currentOrderStatus(o)==="payment_failed")return c.json(orderView(o));
     const b = await c.req.json<{ cart_mandate: string; method: { type: "saved_card"; rec_id: string } | { type: "hosted" } }>();
     const chk = await checkCartMandate(b.cart_mandate, o); // only the user's control plane can charge for this order
     if (!chk.ok) return c.json({ error: chk.error }, 403);
@@ -385,4 +393,5 @@ app.post("/api/orders/:id/refund", async (c) => {
 
 serve({ fetch: app.fetch, port: PORT, hostname: process.env.MERCHANT_HOST ?? "127.0.0.1" }, () => {
   console.log(`Gudauri Gear (mock merchant) on ${MERCHANT_URL}  MCP: /mcp  TBC: ${tbc.cfg.mode} (${tbc.cfg.baseUrl})  Solana payTo: ${solKey.publicKey.toBase58()}`);
+  void reconcileOutstandingOrders();
 });
