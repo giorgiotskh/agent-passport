@@ -367,6 +367,6 @@ app.post("/api/orders/:id/refund", async (c) => {
   return c.json(orderView(o));
 });
 
-serve({ fetch: app.fetch, port: PORT }, () => {
+serve({ fetch: app.fetch, port: PORT, hostname: process.env.MERCHANT_HOST ?? "127.0.0.1" }, () => {
   console.log(`Gudauri Gear (mock merchant) on ${MERCHANT_URL}  MCP: /mcp  TBC: ${tbc.cfg.mode} (${tbc.cfg.baseUrl})  Solana payTo: ${solKey.publicKey.toBase58()}`);
 });

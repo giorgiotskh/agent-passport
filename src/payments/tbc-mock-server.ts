@@ -186,4 +186,4 @@ app.post("/checkout/:payId", async (c) => {
 });
 app.get("/", (c) => c.json({ service: "MOCK TBC E-Commerce (TPay) API", endpoints: ["/v1/tpay/access-token", "/v1/tpay/payments", "/v1/tpay/payments/execution", "/v1/tpay/payments/{payId}", "/v1/tpay/payments/{payId}/completion", "/v1/tpay/payments/{payId}/cancel"], saved_cards: Object.fromEntries(Object.entries(SAVED_CARDS).map(([k, v]) => [k, TEST_CARDS[v].label_en])), result_codes: Object.keys(RESULT_CODES) }));
 
-serve({ fetch: app.fetch, port: PORT }, () => console.log(`MOCK TBC TPay API on ${SELF} (test data only)`));
+serve({ fetch: app.fetch, port: PORT, hostname: process.env.MOCK_TBC_HOST ?? "127.0.0.1" }, () => console.log(`MOCK TBC TPay API on ${SELF} (test data only)`));

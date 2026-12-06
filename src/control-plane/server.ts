@@ -286,6 +286,20 @@ function buildAgentMcp(claims: PassportClaims) {
 
 // ---------------- HTTP ----------------
 const app = new Hono();
+
+// Browser-attack guard (CSRF + DNS rebinding): the dashboard API changes money-relevant state, so a web page the user happens to visit
+// must not be able to drive it. Non-browser clients (agent, merchant, scripts) send no Origin header and are unaffected.
+const SELF_HOST = new URL(SELF).host;
+const LOCAL_HOSTS = new Set([SELF_HOST, `localhost:${PORT}`, `127.0.0.1:${PORT}`, `[::1]:${PORT}`]);
+app.use("*", async (c, next) => {
+  if (!LOCAL_HOSTS.has(c.req.header("host") ?? "")) return c.json({ error: "bad host" }, 403);
+  if (c.req.method !== "GET" && c.req.method !== "HEAD") {
+    const origin = c.req.header("origin");
+    if (origin && new URL(origin).host !== c.req.header("host")) return c.json({ error: "cross-origin request refused" }, 403);
+    if (c.req.path !== "/mcp" && !(c.req.header("content-type") ?? "").toLowerCase().startsWith("application/json")) return c.json({ error: "content-type must be application/json" }, 415);
+  }
+  await next();
+});
 const PUBLIC = join(process.cwd(), "public");
 const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json" };
 app.get("/", (c) => c.html(readFileSync(join(PUBLIC, "index.html"), "utf8")));
