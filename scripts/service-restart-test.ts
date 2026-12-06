@@ -33,7 +33,9 @@ try{
   stop(merchant);merchant=undefined;
   await new Promise(r=>setTimeout(r,850)); // allow the mock authorization to settle without its callback receiver
   merchant=launch("src/merchant/server.ts");await wait(async()=>await ready(`${MERCHANT_URL}/.well-known/jwks.json`));
-  const smokeCode=await Promise.race([smokeExit,new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error(`smoke did not exit within 40s: ${output.join("")}`)),40_000))]);
+  let smokeTimer:NodeJS.Timeout;
+  const smokeTimeout=new Promise<never>((_,reject)=>{smokeTimer=setTimeout(()=>reject(new Error(`smoke did not exit within 40s: ${output.join("")}`)),40_000);});
+  const smokeCode=await Promise.race([smokeExit,smokeTimeout]);clearTimeout(smokeTimer!);
   if(smokeCode!==0)throw new Error(`smoke exited ${smokeCode}: ${output.join("")}`);
   await wait(async()=>{const r=await fetch(`${CONTROL_URL}/api/state`);const s=await r.json() as any;return s.payments.some((p:any)=>p.order_id===order.order_id&&p.status==="paid");});
   const orderRow=db.prepare("SELECT json FROM mock_tbc_payments WHERE pay_id=?").get(payId) as {json:string};
