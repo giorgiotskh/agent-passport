@@ -22,9 +22,10 @@ export function resetDb(): void {
 resetDb();
 if (process.argv.includes("--start")) {
   const dev = spawn("npm run dev", { shell: true, stdio: "inherit" });
-  const up = async () => { try { await fetch("http://localhost:4000/api/audit/verify"); await fetch("http://localhost:4001/.well-known/jwks.json"); return true; } catch { return false; } };
+  const CONTROL = process.env.CONTROL_URL ?? "http://localhost:4000", MERCHANT = process.env.MERCHANT_URL ?? "http://localhost:4001";
+  const up = async () => { try { await fetch(CONTROL + "/api/audit/verify"); await fetch(MERCHANT + "/.well-known/jwks.json"); return true; } catch { return false; } };
   for (let i = 0; i < 60 && !(await up()); i++) await new Promise((r) => setTimeout(r, 500));
   spawnSync("npx tsx src/agent/cli.ts --register", { shell: true, stdio: "inherit" });
-  console.log("\n● Ready. Open  http://localhost:4000/?record=1&lang=en   (add &lang=ka for Georgian)   shop: http://localhost:4001/shop\n");
+  console.log("\n● Ready. Open  ${CONTROL}/?record=1&lang=en   (add &lang=ka for Georgian)   shop: ${MERCHANT}/shop\n");
   dev.on("exit", (c) => process.exit(c ?? 0));
 }
