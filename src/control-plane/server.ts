@@ -81,9 +81,25 @@ function signCartMandate(pr: PaymentRequest, m: Mandate, approvedBy: "gate" | "h
   return { token: signJws(cart, issuerKey, "cart-mandate+jwt"), cart };
 }
 
+// Budget reservation: the gate reads `spent`, which only grows once a payment completes, so two concurrent approvals could both
+// pass against the same remaining budget. Check-and-reserve is synchronous (no await in between), hence atomic in this process.
+const inFlight = new Map<string, Map<string, number>>(); // mandate_id → payment_request_id → total
 async function executePayment(prIn: PaymentRequest, approvedBy: "gate" | "human") {
   const pr = payments.get(prIn.id)!;
   const m = mandates.get(pr.mandate_id)!;
+  const others = [...(inFlight.get(m.mandate_id) ?? new Map<string, number>()).entries()].filter(([id]) => id !== pr.id).map(([, t]) => t);
+  if (round2(m.spent + others.reduce((s, t) => s + t, 0) + pr.total) > m.budget_total || m.purchases + others.length >= m.max_purchases) {
+    pr.status = "denied";
+    pr.gate = { decision: "deny", reasons: [...pr.gate.reasons, `concurrent payments would exceed the mandate (spent ${m.spent} + in flight ${round2(others.reduce((s, t) => s + t, 0))} + ${pr.total} > ${m.budget_total}, or purchase count)`] };
+    payments.put(pr);
+    audit.append("gate_deny", "mandate-gate", `${pr.total} GEL denied: another payment under this mandate is in flight and the budget cannot cover both`, { payment_request_id: pr.id, mandate_id: m.mandate_id });
+    return;
+  }
+  inFlight.set(m.mandate_id, (inFlight.get(m.mandate_id) ?? new Map()).set(pr.id, pr.total));
+  try { await executePaymentInner(pr, m, approvedBy); }
+  finally { inFlight.get(m.mandate_id)?.delete(pr.id); }
+}
+async function executePaymentInner(pr: PaymentRequest, m: Mandate, approvedBy: "gate" | "human") {
   pr.status = "paying";
   pr.attempts = (pr.attempts ?? 0) + 1;
   const { token, cart } = signCartMandate(pr, m, approvedBy);
